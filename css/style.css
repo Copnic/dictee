@@ -106,9 +106,8 @@ p { margin: .4rem 0; }
   display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap;
 }
 .marque { display: flex; align-items: center; gap: .65rem; }
-/* Logo généré avec Canva : on recadre légèrement pour masquer les coins blancs de l'image */
-.logo { width: 42px; height: 42px; flex: none; display: block; border-radius: 12px; box-shadow: var(--ombre);
-  object-fit: cover; clip-path: inset(3% round 12px); }
+/* Logo de l'application (déjà arrondi dans l'image) */
+.logo { width: 42px; height: 42px; flex: none; display: block; border-radius: 10px; box-shadow: var(--ombre); }
 .entete h1 { margin: 0; font-size: 1.3rem; }
 .slogan { margin: 0; font-size: .8rem; color: var(--discret); }
 

@@ -129,7 +129,7 @@ index.html          page unique
 manifest.webmanifest  nom, couleurs et icônes pour l'installation sur téléphone
 sw.js               copie hors ligne de l'application installée
 css/style.css       mise en page (mobile d'abord, mode sombre automatique)
-images/             logo et photo de classe d'accueil (générés avec Canva), icônes des niveaux (SVG)
+images/             logo (logo.png, source 1024 px) et photo de classe d'accueil (Canva), icônes des niveaux (SVG)
 images/icones/      icônes de l'application (192, 512, adaptatives, iPhone)
 js/textes.js        bibliothèque des dictées : ajoute tes textes ici
 js/decoupage.js     découpage en phrases, version « avec ponctuation »
