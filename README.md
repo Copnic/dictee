@@ -63,6 +63,8 @@ L'application affiche donc **son propre clavier AZERTY** sous la zone d'écritur
 
 - Rangée du haut : les accents les plus fréquents (é è ê à ç ù â î ô û).
 - **⇧** : une majuscule ; deux appuis rapides : majuscules bloquées. Les lettres accentuées passent aussi en majuscule (É, À, Ç…).
+- **œ** a sa propre touche, à côté du *n* (*sœur*, *cœur*, *œuf*).
+- **Appui long** sur une lettre marquée d'un petit point : ses variantes s'affichent (*o* → ô œ ö, *e* → é è ê ë, *a* → à â æ ä, *i* → î ï, *u* → ù û ü, *c* → ç, *y* → ÿ). Touche la variante, ou glisse le doigt dessus et relâche.
 - **?123** : chiffres, ponctuation (. , ; : ! ? ' - « » … ( ) "), et ë ï ü œ æ.
 - Garder le doigt sur **⌫** efface en continu. On peut toucher le texte pour placer le curseur.
 

@@ -24,9 +24,9 @@
       ACCENTS,
       ["a", "z", "e", "r", "t", "y", "u", "i", "o", "p"],
       ["q", "s", "d", "f", "g", "h", "j", "k", "l", "m"],
-      [{ action: "maj", libelle: "⇧", nom: "Majuscule", large: 1.5 },
-        "w", "x", "c", "v", "b", "n", "'",
-        { action: "effacer", libelle: "⌫", nom: "Effacer", large: 1.5 }],
+      [{ action: "maj", libelle: "⇧", nom: "Majuscule", large: 1.3 },
+        "w", "x", "c", "v", "b", "n", "œ", "'",
+        { action: "effacer", libelle: "⌫", nom: "Effacer", large: 1.3 }],
       [{ action: "page", vers: "signes", libelle: "?123", nom: "Ponctuation et chiffres", large: 1.6 },
         ",", { action: "espace", libelle: "espace", nom: "Espace", large: 4.6 }, ".",
         { action: "ligne", libelle: "↵", nom: "Retour à la ligne", large: 1.6 }]
@@ -44,6 +44,18 @@
     ]
   };
 
+  // Appui long sur une lettre : ses variantes (comme sur les claviers de téléphone).
+  var VARIANTES = {
+    a: ["à", "â", "æ", "ä"],
+    c: ["ç"],
+    e: ["é", "è", "ê", "ë"],
+    i: ["î", "ï"],
+    o: ["ô", "œ", "ö"],
+    u: ["ù", "û", "ü"],
+    y: ["ÿ"]
+  };
+  var DELAI_APPUI_LONG = 380; // millisecondes
+
   var zone = null;        // la zone d'écriture (textarea)
   var boite = null;       // le conteneur du clavier
   var aide = null;        // l'aide « désactive les suggestions » (clavier du système)
@@ -51,6 +63,8 @@
   var majuscule = 0;      // 0 = minuscules, 1 = une majuscule, 2 = verrouillage
   var dernierMaj = 0;     // pour détecter le double appui sur ⇧
   var repetition = null;  // effacement continu quand on garde le doigt sur ⌫
+  var attente = null;     // lettre à variantes en cours d'appui : { touche, minuteur, ouvert }
+  var bulle = null;       // la bulle des variantes, quand elle est ouverte
 
   /* ---------- Réglage ---------- */
 
@@ -112,7 +126,15 @@
 
   /* ---------- Construction du clavier ---------- */
 
+  /** Applique la majuscule en cours à un caractère. */
+  function casse(t) {
+    var car = majuscule ? t.toLocaleUpperCase("fr") : t;
+    // « ß » ou autres cas où la majuscule fait deux lettres : on garde la minuscule.
+    return car.length !== t.length ? t : car;
+  }
+
   function dessiner() {
+    fermerVariantes();
     boite.innerHTML = "";
     PAGES[page].forEach(function (rangee, numero) {
       var ligne = document.createElement("div");
@@ -122,12 +144,15 @@
         touche.type = "button";
         touche.className = "touche";
         if (typeof t === "string") {
-          var car = majuscule ? t.toLocaleUpperCase("fr") : t;
-          // « ß » ou autres cas où la majuscule fait deux lettres : on garde la minuscule.
-          if (car.length !== t.length) car = t;
+          var car = casse(t);
           touche.textContent = car;
           touche.dataset.car = car;
           touche.setAttribute("aria-label", car);
+          if (VARIANTES[t]) {
+            touche.dataset.base = t;
+            touche.classList.add("a-variantes");
+            touche.title = "Appui long : " + VARIANTES[t].map(casse).join(" ");
+          }
         } else {
           touche.textContent = t.libelle;
           touche.dataset.action = t.action;
@@ -169,6 +194,49 @@
     }
   }
 
+  /* ---------- Bulle des variantes (appui long) ---------- */
+
+  function ouvrirVariantes(touche) {
+    fermerVariantes();
+    bulle = document.createElement("div");
+    bulle.className = "clavier-variantes";
+    bulle.setAttribute("role", "group");
+    bulle.setAttribute("aria-label", "Variantes de " + touche.dataset.car);
+    VARIANTES[touche.dataset.base].forEach(function (v) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "touche variante";
+      b.textContent = casse(v);
+      b.dataset.car = casse(v);
+      b.setAttribute("aria-label", casse(v));
+      bulle.appendChild(b);
+    });
+    boite.appendChild(bulle);
+    // Placée juste au-dessus de la touche, sans dépasser du clavier.
+    var rb = boite.getBoundingClientRect(), rt = touche.getBoundingClientRect();
+    var gauche = rt.left - rb.left + rt.width / 2 - bulle.offsetWidth / 2;
+    gauche = Math.max(4, Math.min(gauche, rb.width - bulle.offsetWidth - 4));
+    bulle.style.left = gauche + "px";
+    bulle.style.top = (rt.top - rb.top - bulle.offsetHeight - 6) + "px";
+  }
+
+  function fermerVariantes() {
+    if (bulle && bulle.parentNode) bulle.parentNode.removeChild(bulle);
+    bulle = null;
+  }
+
+  /** Écrit une variante choisie dans la bulle. */
+  function choisirVariante(b) {
+    ecrire(b.dataset.car);
+    fermerVariantes();
+    if (majuscule === 1) { majuscule = 0; dessiner(); }
+  }
+
+  function annulerAttente() {
+    if (attente) clearTimeout(attente.minuteur);
+    attente = null;
+  }
+
   function arreterRepetition() {
     clearTimeout(repetition);
     clearInterval(repetition);
@@ -180,10 +248,24 @@
     // pointerdown + preventDefault : la zone garde le focus et son curseur.
     boite.addEventListener("pointerdown", function (e) {
       var touche = e.target.closest(".touche");
-      if (!touche) return;
+      if (!touche) { fermerVariantes(); return; }
       e.preventDefault();
-      touche.classList.add("appuyee");
       if (document.activeElement !== zone) zone.focus({ preventScroll: true });
+      // Toucher une variante dans la bulle ouverte
+      if (touche.classList.contains("variante")) { choisirVariante(touche); return; }
+      fermerVariantes();
+      touche.classList.add("appuyee");
+      // Lettre à variantes : on attend de savoir si c'est un appui long.
+      if (touche.dataset.base) {
+        annulerAttente();
+        attente = { touche: touche, ouvert: false };
+        attente.minuteur = setTimeout(function () {
+          if (!attente) return;
+          attente.ouvert = true;
+          ouvrirVariantes(touche);
+        }, DELAI_APPUI_LONG);
+        return;
+      }
       appuyer(touche);
       if (touche.dataset.action === "effacer") {
         // Garder le doigt sur ⌫ efface en continu.
@@ -192,12 +274,26 @@
         }, 450);
       }
     });
-    ["pointerup", "pointercancel", "pointerleave"].forEach(function (nom) {
-      boite.addEventListener(nom, function (e) {
-        var touche = e.target.closest && e.target.closest(".touche");
-        if (touche) touche.classList.remove("appuyee");
-        arreterRepetition();
-      });
+    // Doigt levé : appui court → la lettre ; appui long → on peut glisser sur une variante.
+    boite.addEventListener("pointerup", function (e) {
+      boite.querySelectorAll(".appuyee").forEach(function (t) { t.classList.remove("appuyee"); });
+      arreterRepetition();
+      if (!attente) return;
+      var a = attente;
+      annulerAttente();
+      if (!a.ouvert) { appuyer(a.touche); return; }
+      var sous = document.elementFromPoint(e.clientX, e.clientY);
+      var variante = sous && sous.closest && sous.closest(".variante");
+      if (variante) choisirVariante(variante); // sinon la bulle reste ouverte pour un toucher
+    });
+    boite.addEventListener("pointercancel", function () {
+      boite.querySelectorAll(".appuyee").forEach(function (t) { t.classList.remove("appuyee"); });
+      arreterRepetition();
+      annulerAttente();
+    });
+    // Toucher ailleurs que sur le clavier ferme la bulle.
+    document.addEventListener("pointerdown", function (e) {
+      if (bulle && !boite.contains(e.target)) fermerVariantes();
     });
     // Accessibilité : le clavier reste utilisable avec Entrée/Espace sur une touche.
     boite.addEventListener("click", function (e) {

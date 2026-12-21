@@ -7,7 +7,7 @@
  * Quand tu modifies un fichier de l'application, change le numéro de VERSION :
  * les téléphones téléchargeront alors la nouvelle version.
  */
-var VERSION = "dictee-v3";
+var VERSION = "dictee-v4";
 
 var FICHIERS = [
   "./",
