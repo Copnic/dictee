@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Expert : une plume d'oie et un encrier">
+  <!-- Niveau expert : une plume d'oie dans un encrier -->
+  <circle cx="24" cy="24" r="24" fill="#fde7da"/>
+  <!-- Plume -->
+  <g transform="rotate(28 24 24)">
+    <path d="M24 33 C17 25 17 13 24 4 C31 13 31 25 24 33 Z" fill="#fffaf3" stroke="#c2410c" stroke-width="1.4"/>
+    <path d="M24 6 L24 38" stroke="#c2410c" stroke-width="1.4" stroke-linecap="round"/>
+    <g stroke="#e9a27f" stroke-width="1" stroke-linecap="round">
+      <path d="M24 12l-3.5 3"/><path d="M24 17l-4.5 3.5"/><path d="M24 22l-4.5 3.5"/>
+      <path d="M24 12l3.5 3"/><path d="M24 17l4.5 3.5"/><path d="M24 22l4.5 3.5"/>
+    </g>
+  </g>
+  <!-- Encrier -->
+  <path d="M15 33h18l-1.5 7.5a2 2 0 0 1-2 1.5h-11a2 2 0 0 1-2-1.5z" fill="#c2410c"/>
+  <rect x="18" y="30" width="12" height="4" rx="1.5" fill="#8f2f08"/>
+  <path d="M19 37h10" stroke="#f6b48f" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

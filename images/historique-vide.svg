@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150" role="img"
+     aria-label="Une feuille avec une courbe qui monte : ta progression apparaîtra ici">
+  <!-- Image affichée quand l'historique est vide -->
+  <ellipse cx="110" cy="80" rx="100" ry="62" fill="#e8edfb"/>
+  <ellipse cx="112" cy="136" rx="62" ry="6" fill="#1c3480" opacity=".1"/>
+  <!-- Feuille quadrillée -->
+  <g transform="rotate(-4 110 78)">
+    <rect x="52" y="22" width="116" height="108" rx="6" fill="#fffdf8" stroke="#d7dcea" stroke-width="1.5"/>
+    <g stroke="#dfe6f6" stroke-width="1">
+      <line x1="52" y1="44" x2="168" y2="44"/><line x1="52" y1="64" x2="168" y2="64"/>
+      <line x1="52" y1="84" x2="168" y2="84"/><line x1="52" y1="104" x2="168" y2="104"/>
+      <line x1="76" y1="22" x2="76" y2="130"/><line x1="100" y1="22" x2="100" y2="130"/>
+      <line x1="124" y1="22" x2="124" y2="130"/><line x1="148" y1="22" x2="148" y2="130"/>
+    </g>
+    <!-- Courbe qui monte -->
+    <path d="M64 112 L86 98 L106 104 L126 78 L150 52 L150 120 L64 120 Z" fill="#2747a8" opacity=".12"/>
+    <polyline points="64,112 86,98 106,104 126,78 150,52" fill="none" stroke="#2747a8" stroke-width="3.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#fffdf8" stroke="#2747a8" stroke-width="2.5">
+      <circle cx="64" cy="112" r="4"/><circle cx="86" cy="98" r="4"/><circle cx="106" cy="104" r="4"/>
+      <circle cx="126" cy="78" r="4"/><circle cx="150" cy="52" r="4.5"/>
+    </g>
+  </g>
+  <!-- Étoile de réussite -->
+  <path d="M176 26l5 10.5 11.5 1.6-8.4 8 2 11.4-10.1-5.4-10.2 5.4 2-11.4-8.4-8 11.6-1.6z"
+        fill="#f4c25a" stroke="#d99a1e" stroke-width="1.5" stroke-linejoin="round"/>
+  <g fill="#f4c25a"><circle cx="30" cy="40" r="4"/><circle cx="196" cy="110" r="3"/></g>
+</svg>

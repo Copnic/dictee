@@ -1,0 +1,131 @@
+# ✍️ Dictée – entraînement à l'orthographe
+
+Application web pour s'entraîner à la dictée en français. Le texte est lu à voix haute, phrase par phrase.
+Tu écris ce que tu entends, puis l'application corrige et note ta copie.
+
+## Lancer l'application
+
+Double-clique sur **`index.html`** : elle s'ouvre dans ton navigateur. Il n'y a rien à installer, et aucun serveur ni connexion Internet n'est nécessaire.
+
+Navigateurs conseillés : Chrome, Edge, Safari ou Firefox, dans une version récente.
+La lecture utilise les voix installées sur ton appareil. Si un message indique qu'aucune voix française n'a été trouvée, ajoute-en une :
+- Windows : *Paramètres → Heure et langue → Voix* ;
+- macOS : *Réglages → Accessibilité → Contenu énoncé* ;
+- Android et iOS : réglages de synthèse vocale du téléphone.
+
+## Utilisation
+
+1. **Choisis une dictée** dans la bibliothèque (24 textes, 6 par niveau : débutant, intermédiaire, avancé et expert).
+   Tu peux aussi coller ton propre texte avec *Utiliser mon propre texte*.
+2. **Écoute et écris.**
+
+   **🔁 Dictée automatique** (conseillé) : chaque phrase est relue en boucle pendant une durée calculée d'après sa longueur
+   (nombre de mots × 2,5 s, au moins 8 s), avec 3 s de silence entre deux lectures. Ensuite, après une pause de 2 s,
+   l'application passe toute seule à la phrase suivante. Une barre orange indique le temps restant.
+   Après la dernière phrase, **le texte entier est relu d'un trait**. Tu peux encore te corriger pendant cette relecture.
+   Ensuite, **la saisie est bloquée** : il ne reste qu'à cliquer sur *Terminer et corriger*. Le blocage est conservé
+   si tu recharges la page. *Refaire cette dictée* ou *Changer de texte* repart de zéro.
+   Le même bouton met en pause puis reprend la dictée. Ces durées se règlent dans l'onglet *Réglages*.
+   Pendant la boucle, *Précédente*, *Suivante* et *Relire* relancent la boucle sur la phrase choisie.
+
+   Commandes manuelles :
+   - **▶ Lire** lit la phrase en cours ;
+   - **↻ Relire** la relit, autant de fois que tu veux ;
+   - **◀ Précédente** et **Suivante ▶** changent de phrase ;
+   - **Lire tout le texte** lit le texte d'un trait, comme la lecture d'introduction ou la relecture finale.
+
+   Deux options : **vitesse** lente ou normale, et **lecture avec ponctuation** (la voix dit « virgule », « point »…).
+   Raccourcis dans la zone de saisie : `Échap` relit la phrase, `Ctrl + Entrée` passe à la suivante.
+   Ton brouillon est enregistré automatiquement : si tu fermes la page, tu pourras reprendre ta dictée plus tard.
+3. **Clique sur *Terminer et corriger*.** Tu obtiens :
+   - les mots justes en vert, les fautes barrées en rouge avec la bonne orthographe à côté ;
+   - les mots oubliés (soulignés en orange) et les mots en trop (barrés en violet) ;
+   - une note sur 20 et le détail des fautes. Passe la souris sur un mot pour voir le type de faute.
+4. L'onglet **Historique** montre tes notes, ta moyenne et la courbe de ta progression.
+
+## Choisir ou créer sa voix (onglet *Réglages*)
+
+- **Choisir une voix** : la liste propose les voix françaises installées sur l'appareil, puis tes voix personnalisées.
+  Une seconde liste, **Voix**, permet aussi de changer de voix pendant la dictée.
+- **Créer ma voix** :
+  1. choisis une voix de départ ;
+  2. règle la **hauteur** (plus grave ↔ plus aiguë), le **débit** (multiplie la vitesse lente ou normale) et le **volume** ;
+  3. clique sur *▶ Écouter* pour entendre le résultat sur une phrase d'essai ;
+  4. donne-lui un nom et clique sur *Enregistrer et utiliser*.
+- Choisir une voix personnalisée dans la liste l'ouvre dans l'éditeur pour la **modifier** ou la **supprimer**.
+- Les voix personnalisées sont enregistrées dans le navigateur. Si tu ouvres l'application sur un autre appareil où la voix
+  de départ n'existe pas, une autre voix française la remplace, avec les mêmes réglages.
+
+## Barème (onglet *Réglages*)
+
+| Faute | Points retirés par défaut |
+|---|---|
+| Orthographe (lettre fausse, accord…) | 1 |
+| Accent (é/e, à/a, œ/oe) | 0,5 |
+| Majuscule | 0,5 |
+| Ponctuation (manquante, en trop ou fausse) | 0,5 |
+| Mot oublié | 1 |
+| Mot en trop | 1 |
+
+La note ne descend jamais sous 0. Le barème est modifiable et il est enregistré.
+
+**Différences qui ne comptent pas comme des fautes :** les espaces en trop, les retours à la ligne,
+l'espace avant `; : ! ?`, l'apostrophe droite ou courbe (`'` / `’`), les guillemets `"` ou `« »`, et `...` à la place de `…`.
+
+## Orthographe de la réforme de 1990 (onglet *Réglages*)
+
+Par défaut, seule l'orthographe traditionnelle est acceptée. Choisis **Accepter aussi la réforme de 1990** pour que
+les deux orthographes soient justes. Une variante acceptée ne coûte aucun point et s'affiche **en bleu** dans la correction.
+Passe la souris sur le mot pour voir la forme traditionnelle.
+
+Règles reconnues :
+- circonflexe supprimé sur *i* et *u* : *maitre*, *croute*, *il connait*. Il reste obligatoire dans *dû*, *mûr*, *sûr*, *jeûne*
+  et dans les conjugaisons (*qu'il fût*, *qu'il eût*) ;
+- traits d'union dans tous les nombres : *cent-vingt*, *vingt-et-un*. La forme traditionnelle reste acceptée,
+  mais *quatre vingts* sans trait d'union reste une faute ;
+- mots soudés (*weekend*, *exvoto*, *chauvesouris*…) et pluriel des noms composés (*un compte-goutte*) ;
+- accent grave : *évènement*, *règlementaire*, *je cèderai* ;
+- tréma : *aigüe*, *ambigüité* ;
+- *laissé* suivi d'un infinitif reste invariable : *elle s'est laissé tomber* ;
+- quelques mots isolés : *ognon*, *nénufar*, *charriot*, *assoir*… ;
+- mots étrangers : *des matchs*, *des maximums*, *révolver*.
+
+Seuls les mots les plus courants touchés par la réforme sont reconnus : la liste se trouve dans `js/reforme1990.js`.
+
+## Installer l'application sur un téléphone
+
+L'application peut s'installer sur l'écran d'accueil, avec son icône et son nom « Dictée ». Elle s'ouvre alors en plein écran, comme une vraie application, et fonctionne ensuite sans connexion.
+
+Pour cela, elle doit être **mise en ligne sur un site en `https://`** : un téléphone ne peut pas installer un fichier `index.html` ouvert depuis le disque. Il suffit de déposer tout le dossier sur un hébergement gratuit de pages statiques (GitHub Pages, Netlify, Cloudflare Pages…).
+
+- **Android (Chrome)** : ouvre le site, menu ⋮ → *Installer l'application* (ou *Ajouter à l'écran d'accueil*).
+- **iPhone (Safari)** : ouvre le site, bouton *Partager* → *Sur l'écran d'accueil*.
+
+Si tu modifies l'application après l'avoir mise en ligne, change le numéro `VERSION` au début de `sw.js` pour que les téléphones récupèrent la nouvelle version.
+
+## Données
+
+Tout est enregistré dans le navigateur (`localStorage`) : l'historique, le barème, le brouillon, les voix personnalisées et les options. Rien n'est envoyé sur Internet.
+Ces données sont propres à chaque navigateur. Vider les données du site les efface.
+
+## Pour les développeurs
+
+```
+index.html          page unique
+manifest.webmanifest  nom, couleurs et icônes pour l'installation sur téléphone
+sw.js               copie hors ligne de l'application installée
+css/style.css       mise en page (mobile d'abord, mode sombre automatique)
+images/             logo et photo de classe d'accueil (générés avec Canva), icônes des niveaux (SVG)
+images/icones/      icônes de l'application (192, 512, adaptatives, iPhone)
+js/textes.js        bibliothèque des dictées : ajoute tes textes ici
+js/decoupage.js     découpage en phrases, version « avec ponctuation »
+js/voix.js          synthèse vocale (speechSynthesis)
+js/reforme1990.js   variantes admises par la réforme de 1990
+js/correction.js    alignement mot à mot, classement des fautes, note
+js/historique.js    localStorage et graphique SVG
+js/app.js           liaison avec l'interface
+tests/tests.html    tests automatiques
+```
+
+Ouvre `tests/tests.html` dans le navigateur pour lancer les tests. Si ton navigateur bloque les scripts en `file://`, sers le dossier avec `python -m http.server`.
+Les scripts sont classiques, sans modules ES : c'est ce qui permet à l'application de fonctionner en ouvrant directement `index.html`.

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dictée – entraînement à l'orthographe</title>
+  <!-- Installation sur l'écran d'accueil d'un téléphone (icône, nom, couleurs) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2043a1">
+  <link rel="icon" href="images/icones/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="images/icones/icone-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="images/icones/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dictée">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="entete">
+    <div class="entete-int">
+      <div class="marque">
+        <img class="logo" src="images/logo-canva.png" alt="" width="42" height="42">
+        <div>
+          <h1>Dictée</h1>
+          <p class="slogan">Écoute, écris, progresse</p>
+        </div>
+      </div>
+      <!-- Onglets principaux -->
+      <nav class="onglets" role="tablist">
+        <button class="onglet actif" data-onglet="dictee" role="tab">Dictée</button>
+        <button class="onglet" data-onglet="historique" role="tab">Progression</button>
+        <button class="onglet" data-onglet="reglages" role="tab">Réglages</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================= ONGLET DICTÉE ======================= -->
+    <section id="onglet-dictee" class="panneau">
+
+      <!-- Écran 1 : choix du texte -->
+      <div id="ecran-choix">
+        <div id="reprise" class="carte reprise" hidden>
+          <p>Une dictée est en cours : <strong id="reprise-titre"></strong></p>
+          <div class="rangee">
+            <button id="btn-reprendre" class="btn principal">Reprendre</button>
+            <button id="btn-oublier-brouillon" class="btn">Abandonner</button>
+          </div>
+        </div>
+
+        <div class="accueil carte">
+          <div class="accueil-texte">
+            <h2>Choisis une dictée</h2>
+            <p>Écoute chaque phrase, écris-la dans ton cahier, puis découvre ta note.
+              Les textes vont du plus simple au plus difficile.</p>
+          </div>
+          <img class="accueil-image" src="images/classe-dictee.jpg" width="1200" height="1200"
+               alt="Dans une classe au Bénin, l'enseignant lit la dictée pendant que les élèves écrivent dans leur cahier">
+        </div>
+        <div id="bibliotheque"></div>
+
+        <details class="carte perso-carte">
+          <summary><strong>Utiliser mon propre texte</strong></summary>
+          <label for="perso-titre">Titre (facultatif)</label>
+          <input id="perso-titre" type="text" placeholder="Mon texte">
+          <label for="perso-texte">Colle ton texte ici</label>
+          <textarea id="perso-texte" rows="6" placeholder="Colle ou écris le texte à dicter…"></textarea>
+          <button id="btn-perso" class="btn principal">Commencer la dictée</button>
+          <p id="perso-erreur" class="erreur" hidden></p>
+        </details>
+      </div>
+
+      <!-- Écran 2 : la dictée -->
+      <div id="ecran-dictee" hidden>
+        <div class="titre-dictee">
+          <h2 id="dictee-titre"></h2>
+          <span id="dictee-niveau" class="badge"></span>
+        </div>
+
+        <p id="alerte-voix" class="alerte" hidden></p>
+
+        <div class="carte lecteur">
+          <div class="progression">
+            <span id="indicateur">Phrase 1 / 1</span>
+            <span id="etat-lecture" class="etat-lecture" aria-live="polite"></span>
+          </div>
+          <div class="barre"><div id="barre-remplie" class="barre-remplie"></div></div>
+
+          <!-- Mode automatique : chaque phrase est relue en boucle puis on passe à la suivante -->
+          <button id="btn-auto" class="btn principal grand bouton-auto">🔁 Lancer la dictée automatique</button>
+          <div class="barre barre-temps" id="barre-temps" hidden><div id="barre-temps-remplie" class="barre-remplie"></div></div>
+
+          <div class="commandes">
+            <button id="btn-precedente" class="btn" title="Phrase précédente">◀ Précédente</button>
+            <button id="btn-lire" class="btn" title="Lire la phrase en cours">▶ Lire</button>
+            <button id="btn-relire" class="btn" title="Relire la phrase (Échap)">↻ Relire</button>
+            <button id="btn-suivante" class="btn" title="Phrase suivante (Ctrl+Entrée)">Suivante ▶</button>
+          </div>
+
+          <div class="options">
+            <fieldset class="vitesse">
+              <legend>Vitesse</legend>
+              <label><input type="radio" name="vitesse" value="lent" checked> Lent</label>
+              <label><input type="radio" name="vitesse" value="normal"> Normal</label>
+            </fieldset>
+            <label class="case"><input type="checkbox" id="opt-ponctuation" checked> Lecture avec ponctuation</label>
+            <label class="choix-voix-rapide">Voix
+              <select id="choix-voix-dictee" class="choix-voix"></select></label>
+            <button id="btn-lire-tout" class="btn petit" title="Lire tout le texte d'un trait">Lire tout le texte</button>
+          </div>
+        </div>
+
+        <label for="saisie" class="etiquette-saisie">Écris ce que tu entends :</label>
+        <div class="cahier">
+          <textarea id="saisie" rows="10" spellcheck="false" autocorrect="off" autocapitalize="off"
+                    autocomplete="off" placeholder="Écris la dictée ici…"></textarea>
+        </div>
+        <p id="message-verrou" class="alerte verrou" hidden>🔒 La dictée est terminée et la saisie est bloquée.
+          Clique sur <strong>Terminer et corriger</strong> pour voir ta note.</p>
+        <p class="aide">Raccourcis : <kbd>Échap</kbd> relire la phrase · <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> phrase suivante.
+          Ton brouillon est enregistré automatiquement.</p>
+
+        <div class="rangee">
+          <button id="btn-corriger" class="btn principal grand">Terminer et corriger</button>
+          <button id="btn-quitter" class="btn">Changer de texte</button>
+        </div>
+      </div>
+
+      <!-- Écran 3 : la correction -->
+      <div id="ecran-correction" hidden>
+        <h2 id="correction-titre">Correction</h2>
+        <div class="carte resultat">
+          <div id="note-bloc" class="note"><span id="note-valeur">20</span><small>/20</small></div>
+          <ul id="resume-fautes" class="resume"></ul>
+        </div>
+
+        <h3>Ton texte corrigé</h3>
+        <div id="texte-corrige" class="carte texte-corrige"></div>
+
+        <div class="legende">
+          <span><span class="ok">mot</span> juste</span>
+          <span><span class="faute">fote</span><span class="corr">faute</span> faute → correction</span>
+          <span><span class="oubli">mot</span> oublié</span>
+          <span><span class="ajout">mot</span> en trop</span>
+          <span><span class="variante">maitre</span> variante 1990 acceptée</span>
+        </div>
+
+        <details class="carte">
+          <summary>Voir le texte original</summary>
+          <p id="texte-original"></p>
+        </details>
+
+        <div class="rangee">
+          <button id="btn-refaire" class="btn principal">Refaire cette dictée</button>
+          <button id="btn-autre" class="btn">Choisir un autre texte</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= ONGLET HISTORIQUE ======================= -->
+    <section id="onglet-historique" class="panneau" hidden>
+      <div class="intro">
+        <h2>Ma progression</h2>
+        <p>Tes notes, ta moyenne et l'évolution de tes résultats.</p>
+      </div>
+      <div id="historique-vide" class="carte vide" hidden>
+        <img src="images/historique-vide.svg" width="220" height="150" alt="">
+        <p><strong>Aucune dictée corrigée pour l'instant.</strong></p>
+        <p class="aide">Fais ta première dictée : ta courbe de progression apparaîtra ici.</p>
+      </div>
+      <div id="historique-plein">
+        <div id="stats" class="stats"></div>
+        <div class="carte">
+          <svg id="graphique" viewBox="0 0 600 240" role="img" aria-label="Courbe des notes"></svg>
+        </div>
+        <h3>Derniers résultats</h3>
+        <div class="tableau-conteneur">
+          <table class="tableau">
+            <thead><tr><th>Date</th><th>Texte</th><th>Note</th><th>Fautes</th></tr></thead>
+            <tbody id="historique-lignes"></tbody>
+          </table>
+        </div>
+      </div>
+      <button id="btn-effacer-historique" class="btn danger">Effacer l'historique</button>
+    </section>
+
+    <!-- ======================= ONGLET RÉGLAGES ======================= -->
+    <section id="onglet-reglages" class="panneau" hidden>
+      <h2>Barème</h2>
+      <p class="aide">Points retirés à la note sur 20 pour chaque faute. La note ne descend jamais sous 0.</p>
+      <div class="carte bareme" id="bareme"></div>
+      <div class="rangee">
+        <button id="btn-bareme-defaut" class="btn">Revenir au barème par défaut</button>
+      </div>
+
+      <h2>Orthographe acceptée</h2>
+      <div class="carte">
+        <fieldset class="choix-orthographe">
+          <legend class="visuellement-cache">Orthographe acceptée</legend>
+          <label class="case"><input type="radio" name="orthographe" value="traditionnelle" checked>
+            Orthographe traditionnelle seulement</label>
+          <label class="case"><input type="radio" name="orthographe" value="1990">
+            Accepter aussi la réforme de 1990</label>
+        </fieldset>
+        <p class="aide">Avec la réforme de 1990, les deux orthographes sont justes : <em>maître</em> ou <em>maitre</em>,
+          <em>événement</em> ou <em>évènement</em>, <em>cent vingt</em> ou <em>cent-vingt</em>, <em>oignon</em> ou <em>ognon</em>…
+          Une variante acceptée ne coûte aucun point ; elle apparaît en bleu dans la correction.</p>
+      </div>
+
+      <h2>Dictée automatique</h2>
+      <p class="aide">Chaque phrase est relue en boucle pendant une durée qui dépend de sa longueur
+        (nombre de mots × secondes par mot), puis une petite pause précède la phrase suivante.</p>
+      <div class="carte bareme" id="rythme"></div>
+      <p class="aide" id="rythme-exemple"></p>
+      <div class="rangee">
+        <button id="btn-rythme-defaut" class="btn">Revenir au rythme par défaut</button>
+      </div>
+
+      <h2>Voix</h2>
+      <div class="carte">
+        <label for="choix-voix">Voix utilisée pour les dictées</label>
+        <select id="choix-voix" class="choix-voix"></select>
+        <p id="voix-info" class="aide"></p>
+        <button id="btn-tester-voix" class="btn">▶ Tester la voix</button>
+      </div>
+
+      <!-- Éditeur de voix personnalisée -->
+      <div class="carte editeur-voix">
+        <h3 id="editeur-titre">Créer ma voix</h3>
+        <p class="aide">Pars d'une voix de l'appareil, règle-la à ton goût, écoute le résultat puis enregistre-la sous un nom.</p>
+
+        <label for="perso-nom">Nom de la voix</label>
+        <input id="perso-nom" type="text" maxlength="40" placeholder="Par exemple : Voix grave et posée">
+
+        <label for="perso-base">Voix de départ</label>
+        <select id="perso-base"></select>
+
+        <div class="curseur">
+          <label for="perso-hauteur">Hauteur <output id="val-hauteur"></output></label>
+          <input id="perso-hauteur" type="range">
+          <div class="bornes"><span>plus grave</span><span>plus aiguë</span></div>
+        </div>
+        <div class="curseur">
+          <label for="perso-debit">Débit <output id="val-debit"></output></label>
+          <input id="perso-debit" type="range">
+          <div class="bornes"><span>plus lent</span><span>plus rapide</span></div>
+        </div>
+        <div class="curseur">
+          <label for="perso-volume">Volume <output id="val-volume"></output></label>
+          <input id="perso-volume" type="range">
+          <div class="bornes"><span>plus doux</span><span>plus fort</span></div>
+        </div>
+
+        <label for="perso-phrase">Phrase d'essai</label>
+        <input id="perso-phrase" type="text" value="Le soir, le chat de la voisine rentre à la maison.">
+
+        <div class="rangee">
+          <button id="btn-perso-ecouter" class="btn">▶ Écouter</button>
+          <button id="btn-perso-enregistrer" class="btn principal">Enregistrer et utiliser</button>
+          <button id="btn-perso-nouvelle" class="btn">Nouvelle voix</button>
+          <button id="btn-perso-supprimer" class="btn danger" hidden>Supprimer cette voix</button>
+        </div>
+        <p id="perso-message" class="aide" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Scripts classiques (pas de modules ES) pour fonctionner en ouvrant index.html directement -->
+  <script src="js/textes.js"></script>
+  <script src="js/decoupage.js"></script>
+  <script src="js/voix.js"></script>
+  <script src="js/reforme1990.js"></script>
+  <script src="js/correction.js"></script>
+  <script src="js/historique.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Copie hors ligne pour l'application installée (seulement si la page est servie par un site).
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(function () { /* sans gravité */ });
+    }
+  </script>
+</body>
+</html>

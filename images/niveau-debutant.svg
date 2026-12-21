@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Débutant : un crayon">
+  <!-- Niveau débutant : un crayon à papier -->
+  <circle cx="24" cy="24" r="24" fill="#dff2e6"/>
+  <g transform="rotate(45 24 24)">
+    <rect x="19" y="7" width="10" height="5" rx="1.5" fill="#f2a7a7"/>
+    <rect x="19" y="11.5" width="10" height="3" fill="#b9c2cf"/>
+    <rect x="19" y="14.5" width="10" height="17" fill="#1d8a50"/>
+    <line x1="22.3" y1="14.5" x2="22.3" y2="31.5" stroke="#16703f" stroke-width="1"/>
+    <line x1="25.7" y1="14.5" x2="25.7" y2="31.5" stroke="#16703f" stroke-width="1"/>
+    <path d="M19 31.5h10l-5 9z" fill="#f3d9b1"/>
+    <path d="M22.3 37.5h3.4l-1.7 3z" fill="#2b2f38"/>
+  </g>
+</svg>

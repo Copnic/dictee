@@ -1,0 +1,20 @@
+{
+  "name": "Dictée – entraînement à l'orthographe",
+  "short_name": "Dictée",
+  "description": "Écoute, écris, progresse : des dictées en français lues à voix haute, corrigées mot à mot.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f3ea",
+  "theme_color": "#2043a1",
+  "categories": ["education"],
+  "icons": [
+    { "src": "images/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "images/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "images/icones/icone-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "images/icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

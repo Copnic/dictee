@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tests – Dictée</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 1rem auto; padding: 0 1rem; }
+    .ok { color: #1b7f3b; } .ko { color: #b3261e; font-weight: 600; }
+    pre { background: #f4f4f4; padding: .4rem; white-space: pre-wrap; }
+    #bilan { font-size: 1.3rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Tests automatiques</h1>
+  <p id="bilan">Exécution…</p>
+  <div id="resultats"></div>
+
+  <script src="../js/textes.js"></script>
+  <script src="../js/decoupage.js"></script>
+  <script src="../js/reforme1990.js"></script>
+  <script src="../js/correction.js"></script>
+  <script src="../js/historique.js"></script>
+  <script>
+    /* Mini-outil de test : chaque test compare une valeur obtenue à la valeur attendue. */
+    var reussis = 0, echoues = 0, sortie = document.getElementById("resultats");
+
+    function section(titre) {
+      var h = document.createElement("h2"); h.textContent = titre; sortie.appendChild(h);
+    }
+    function egal(nom, obtenu, attendu) {
+      var a = JSON.stringify(obtenu), b = JSON.stringify(attendu);
+      var div = document.createElement("div");
+      if (a === b) { reussis++; div.className = "ok"; div.textContent = "✔ " + nom; }
+      else {
+        echoues++; div.className = "ko";
+        div.innerHTML = "✘ " + nom + "<pre>obtenu  : " + a + "\nattendu : " + b + "</pre>";
+      }
+      sortie.appendChild(div);
+    }
+    function lancer(nom, fn) {
+      try { fn(); } catch (e) { egal(nom + " (exception : " + e.message + ")", false, true); }
+    }
+
+    var Dec = Dictee.decoupage;
+
+    /* ---------------- Découpage ---------------- */
+    section("Découpage en phrases");
+    lancer("découpage", function () {
+      egal("phrases simples", Dec.decouperPhrases("Il pleut. Il fait froid !  Tu viens ?"),
+        ["Il pleut.", "Il fait froid !", "Tu viens ?"]);
+      egal("espaces et retours à la ligne", Dec.decouperPhrases("  Bonjour   à\n tous.\n\nAu revoir. "),
+        ["Bonjour à tous.", "Au revoir."]);
+      egal("points de suspension (… et ...)", Dec.decouperPhrases("Il attendit... Rien. Puis… un bruit."),
+        ["Il attendit...", "Rien.", "Puis…", "un bruit."]);
+      egal("guillemet fermant rattaché", Dec.decouperPhrases("« Tu viens ? » dit-il. Oui."),
+        ["« Tu viens ? »", "dit-il.", "Oui."]);
+      egal("dernier morceau sans point", Dec.decouperPhrases("Une phrase. Une autre sans point"),
+        ["Une phrase.", "Une autre sans point"]);
+      egal("texte vide", Dec.decouperPhrases("   "), []);
+      // Toutes les dictées intégrées doivent se découper sans perdre de texte
+      Dictee.textes.forEach(function (t) {
+        egal("« " + t.titre + " » : rien de perdu",
+          Dec.decouperPhrases(t.texte).join(" "), Dec.nettoyerEspaces(t.texte));
+      });
+    });
+
+    section("Lecture avec ponctuation");
+    lancer("ponctuation", function () {
+      egal("virgule et point", Dec.versionPonctuation("Le soir, il rentre."),
+        "Le soir virgule il rentre point");
+      egal("point-virgule, deux-points", Dec.versionPonctuation("Il dort ; elle lit : un roman."),
+        "Il dort point-virgule elle lit deux-points un roman point");
+      egal("exclamation et interrogation", Dec.versionPonctuation("Viens ! Pourquoi ?"),
+        "Viens point d'exclamation Pourquoi point d'interrogation");
+      egal("guillemets français", Dec.versionPonctuation("« Oui » dit-il."),
+        "ouvrez les guillemets Oui fermez les guillemets dit-il point");
+      egal("guillemets droits", Dec.versionPonctuation('Il dit "non".'),
+        "Il dit ouvrez les guillemets non fermez les guillemets point");
+      egal("points de suspension", Dec.versionPonctuation("Il attendit... puis…"),
+        "Il attendit points de suspension puis points de suspension");
+      egal("tiret de dialogue / trait d'union conservé", Dec.versionPonctuation("— Mon grand-oncle arrive."),
+        "tiret Mon grand-oncle arrive point");
+      egal("apostrophe conservée", Dec.versionPonctuation("C'est l'été."), "C'est l'été point");
+    });
+
+    section("Dictée automatique : durée de répétition");
+    lancer("durée", function () {
+      egal("compte des mots (ponctuation ignorée)", Dec.compterMots("Le soir , il rentre ; « oui » !"), 5);
+      egal("mot composé et élision = 1 mot", Dec.compterMots("Aujourd'hui, mon grand-oncle"), 3);
+      egal("11 mots × 2,5 s = 27,5 s",
+        Dec.dureeRepetition("Le chat de la voisine dort sur le mur du jardin."), 27.5);
+      egal("phrase courte : durée minimale 8 s", Dec.dureeRepetition("Il pleut."), 8);
+      egal("réglage personnalisé (4 s/mot, minimum 5 s)",
+        Dec.dureeRepetition("Il est gris et blanc.", { secondesParMot: 4, dureeMinimale: 5 }), 20);
+      egal("la durée augmente avec la longueur",
+        Dec.dureeRepetition("Une heure plus tard, le soleil brillait de nouveau sur les champs mouillés.") >
+        Dec.dureeRepetition("Il est gris et blanc."), true);
+    });
+  </script>
+  <script src="tests-correction.js"></script>
+  <script>
+    document.getElementById("bilan").textContent =
+      (echoues ? "❌ " : "✅ ") + reussis + " test(s) réussi(s), " + echoues + " échec(s)";
+    document.getElementById("bilan").className = echoues ? "ko" : "ok";
+  </script>
+</body>
+</html>
