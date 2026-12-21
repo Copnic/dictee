@@ -113,11 +113,29 @@
 
         <label for="saisie" class="etiquette-saisie">Écris ce que tu entends :</label>
         <div class="cahier">
+          <!-- On demande au clavier de ne rien proposer ni corriger : c'est une dictée !
+               (certains claviers de téléphone ignorent ces consignes, d'où l'aide ci-dessous) -->
           <textarea id="saisie" rows="10" spellcheck="false" autocorrect="off" autocapitalize="off"
-                    autocomplete="off" placeholder="Écris la dictée ici…"></textarea>
+                    autocomplete="off" writingsuggestions="false" data-gramm="false"
+                    data-enable-grammarly="false" aria-autocomplete="none"
+                    placeholder="Écris la dictée ici…"></textarea>
         </div>
         <p id="message-verrou" class="alerte verrou" hidden>🔒 La dictée est terminée et la saisie est bloquée.
           Clique sur <strong>Terminer et corriger</strong> pour voir ta note.</p>
+        <details id="aide-clavier" class="aide-clavier" hidden>
+          <summary>📱 Ton clavier propose des mots ? Désactive les suggestions</summary>
+          <p>Pour une vraie dictée, le clavier ne doit pas t'aider. Désactive ses suggestions le temps de l'exercice :</p>
+          <ul>
+            <li><strong>Android – Gboard</strong> : Paramètres → Système → Langues et saisie → Clavier à l'écran → Gboard →
+              Correction du texte → décoche <em>Afficher la bande de suggestions</em>, <em>Correction automatique</em> et
+              <em>Majuscules automatiques</em>.</li>
+            <li><strong>Android – Clavier Samsung</strong> : Paramètres → Gestion globale → Paramètres du clavier Samsung →
+              désactive <em>Texte prédictif</em> et <em>Correction automatique</em>.</li>
+            <li><strong>iPhone</strong> : Réglages → Général → Clavier → désactive <em>Prédiction</em>,
+              <em>Correction automatique</em> et <em>Majuscules automatiques</em>.</li>
+          </ul>
+          <p>Pense à les réactiver après la dictée si tu le souhaites.</p>
+        </details>
         <p class="aide">Raccourcis : <kbd>Échap</kbd> relire la phrase · <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> phrase suivante.
           Ton brouillon est enregistré automatiquement.</p>
 
