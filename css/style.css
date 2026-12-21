@@ -394,7 +394,7 @@ kbd {
 .bareme { display: grid; grid-template-columns: 1fr 6.5rem; gap: .55rem 1rem; align-items: center; }
 .bareme label { margin: 0; font-weight: 400; }
 .bareme input { text-align: center; }
-.choix-orthographe { border: 0; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.choix-orthographe, .choix-clavier { border: 0; padding: 0; margin: 0; display: grid; gap: .6rem; }
 .visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 #btn-tester-voix { margin-top: .7rem; }
 .editeur-voix h3 { margin-top: 0; }
@@ -427,4 +427,50 @@ kbd {
 /* Moins d'animations si l'utilisateur le demande */
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+}
+
+/* =====================================================================
+ * Clavier intégré (remplace le clavier du téléphone : aucune suggestion)
+ * ===================================================================== */
+.clavier {
+  /* Reste collé en bas de l'écran pendant qu'on fait défiler la dictée */
+  position: sticky; bottom: 0; z-index: 5;
+  margin: .6rem -.4rem 0; padding: .45rem .3rem calc(.45rem + env(safe-area-inset-bottom));
+  background: var(--fond-2); border: 1px solid var(--bordure);
+  border-radius: var(--rayon) var(--rayon) 0 0;
+  box-shadow: 0 -6px 18px rgba(40, 30, 10, .10);
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.clavier[hidden] { display: none; }
+.clavier-rangee { display: flex; gap: .3rem; margin: 0 0 .35rem; }
+.clavier-rangee:last-child { margin-bottom: 0; }
+.touche {
+  flex: 1 1 0; min-width: 0; height: 2.75rem; padding: 0;
+  border: 0; border-radius: 8px;
+  background: var(--carte); color: var(--texte);
+  font: 500 1.2rem/1 var(--sans);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .18);
+  cursor: pointer; transition: transform .05s, background .1s;
+}
+.clavier-accents .touche { height: 2.4rem; background: var(--encre-pale); color: var(--encre); font-weight: 600; }
+.touche.speciale { background: color-mix(in srgb, var(--bordure) 70%, var(--carte)); font-size: 1rem; font-weight: 600; }
+.touche-espace { font-size: .9rem !important; color: var(--discret); }
+.touche-ligne, .touche-page { font-size: .95rem; }
+.touche.enfoncee { background: var(--encre); color: #fff; }
+.touche.verrou { box-shadow: inset 0 -3px 0 #fff, 0 1px 0 rgba(0, 0, 0, .18); }
+.touche.appuyee { transform: scale(.94); background: var(--encre-pale); }
+.touche:focus-visible { outline: 2px solid var(--encre); outline-offset: 1px; }
+/* Avec le clavier intégré, l'écran de dictée laisse de la place en bas */
+.avec-clavier-integre #saisie { min-height: 9rem; }
+
+@media (prefers-color-scheme: dark) {
+  .touche.enfoncee { color: #10172b; }
+  .touche.verrou { box-shadow: inset 0 -3px 0 #10172b, 0 1px 0 rgba(0, 0, 0, .4); }
+  .clavier { box-shadow: 0 -6px 18px rgba(0, 0, 0, .35); }
+}
+@media (max-width: 360px) {
+  .clavier-rangee { gap: .2rem; }
+  .touche { height: 2.5rem; font-size: 1.05rem; }
+  .clavier-accents .touche { height: 2.2rem; }
 }

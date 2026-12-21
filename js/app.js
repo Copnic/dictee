@@ -826,6 +826,12 @@
     // Saisie
     $("saisie").addEventListener("input", brouillonDiffere);
     $("saisie").addEventListener("keydown", raccourcis);
+    // Clavier intégré (sans suggestions) à la place de celui du téléphone
+    D.clavier.init($("saisie"), $("clavier"), $("aide-clavier"));
+    document.querySelectorAll('input[name="clavier"]').forEach(function (r) {
+      r.checked = r.value === D.clavier.mode();
+      r.addEventListener("change", function () { if (r.checked) D.clavier.choisirMode(r.value); });
+    });
     $("btn-quitter").addEventListener("click", function () {
       enregistrerBrouillon();
       arreterTout();
@@ -892,18 +898,3 @@
   demarrer();
 })(window.Dictee);
 
-/*
- * Aide « clavier du téléphone » : sur un écran tactile, on affiche comment désactiver
- * les suggestions du clavier (les pages web ne peuvent pas toujours les couper elles-mêmes).
- * Elle est ouverte la première fois, puis reste repliée.
- */
-(function () {
-  var aide = document.getElementById("aide-clavier");
-  if (!aide || !window.matchMedia || !window.matchMedia("(pointer: coarse)").matches) return;
-  aide.hidden = false;
-  var CLE = "dictee.aideClavierVue";
-  if (!localStorage.getItem(CLE)) {
-    aide.open = true;
-    aide.addEventListener("toggle", function () { localStorage.setItem(CLE, "1"); }, { once: true });
-  }
-})();

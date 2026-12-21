@@ -56,6 +56,18 @@ La lecture utilise les voix installées sur ton appareil. Si un message indique 
 - Les voix personnalisées sont enregistrées dans le navigateur. Si tu ouvres l'application sur un autre appareil où la voix
   de départ n'existe pas, une autre voix française la remplace, avec les mêmes réglages.
 
+## Clavier de l'application (onglet *Réglages*)
+
+Sur téléphone, le clavier de l'appareil propose des mots et corrige les fautes, ce qui fausse la dictée.
+L'application affiche donc **son propre clavier AZERTY** sous la zone d'écriture : aucune suggestion, aucune correction, aucune majuscule automatique.
+
+- Rangée du haut : les accents les plus fréquents (é è ê à ç ù â î ô û).
+- **⇧** : une majuscule ; deux appuis rapides : majuscules bloquées. Les lettres accentuées passent aussi en majuscule (É, À, Ç…).
+- **?123** : chiffres, ponctuation (. , ; : ! ? ' - « » … ( ) "), et ë ï ü œ æ.
+- Garder le doigt sur **⌫** efface en continu. On peut toucher le texte pour placer le curseur.
+
+Dans *Réglages → Clavier* : *Automatique* (clavier de l'application sur téléphone et tablette, clavier habituel sur ordinateur), *Toujours le clavier de l'application* ou *Toujours le clavier de l'appareil*.
+
 ## Barème (onglet *Réglages*)
 
 | Faute | Points retirés par défaut |
@@ -120,6 +132,7 @@ images/icones/      icônes de l'application (192, 512, adaptatives, iPhone)
 js/textes.js        bibliothèque des dictées : ajoute tes textes ici
 js/decoupage.js     découpage en phrases, version « avec ponctuation »
 js/voix.js          synthèse vocale (speechSynthesis)
+js/clavier.js       clavier AZERTY intégré, sans suggestions
 js/reforme1990.js   variantes admises par la réforme de 1990
 js/correction.js    alignement mot à mot, classement des fautes, note
 js/historique.js    localStorage et graphique SVG

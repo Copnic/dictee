@@ -120,6 +120,8 @@
                     data-enable-grammarly="false" aria-autocomplete="none"
                     placeholder="Écris la dictée ici…"></textarea>
         </div>
+        <!-- Clavier intégré (rempli par js/clavier.js) : remplace celui du téléphone -->
+        <div id="clavier" class="clavier" role="group" aria-label="Clavier de la dictée" hidden></div>
         <p id="message-verrou" class="alerte verrou" hidden>🔒 La dictée est terminée et la saisie est bloquée.
           Clique sur <strong>Terminer et corriger</strong> pour voir ta note.</p>
         <details id="aide-clavier" class="aide-clavier" hidden>
@@ -134,7 +136,8 @@
             <li><strong>iPhone</strong> : Réglages → Général → Clavier → désactive <em>Prédiction</em>,
               <em>Correction automatique</em> et <em>Majuscules automatiques</em>.</li>
           </ul>
-          <p>Pense à les réactiver après la dictée si tu le souhaites.</p>
+          <p>Pense à les réactiver après la dictée si tu le souhaites.
+            Plus simple : dans <strong>Réglages → Clavier</strong>, choisis le clavier intégré à l'application.</p>
         </details>
         <p class="aide">Raccourcis : <kbd>Échap</kbd> relire la phrase · <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> phrase suivante.
           Ton brouillon est enregistré automatiquement.</p>
@@ -226,6 +229,22 @@
           Une variante acceptée ne coûte aucun point ; elle apparaît en bleu dans la correction.</p>
       </div>
 
+      <h2>Clavier</h2>
+      <div class="carte">
+        <fieldset class="choix-clavier">
+          <legend class="visuellement-cache">Clavier pour écrire la dictée</legend>
+          <label class="case"><input type="radio" name="clavier" value="auto" checked>
+            Automatique : clavier de l'application sur téléphone et tablette</label>
+          <label class="case"><input type="radio" name="clavier" value="integre">
+            Toujours le clavier de l'application</label>
+          <label class="case"><input type="radio" name="clavier" value="systeme">
+            Toujours le clavier de l'appareil</label>
+        </fieldset>
+        <p class="aide">Le clavier de l'application ne propose aucun mot et ne corrige rien : c'est une vraie dictée.
+          Il contient toutes les lettres accentuées et la ponctuation du français.
+          Le clavier de l'appareil, lui, peut suggérer ou corriger des mots.</p>
+      </div>
+
       <h2>Dictée automatique</h2>
       <p class="aide">Chaque phrase est relue en boucle pendant une durée qui dépend de sa longueur
         (nombre de mots × secondes par mot), puis une petite pause précède la phrase suivante.</p>
@@ -291,6 +310,7 @@
   <script src="js/reforme1990.js"></script>
   <script src="js/correction.js"></script>
   <script src="js/historique.js"></script>
+  <script src="js/clavier.js"></script>
   <script src="js/app.js"></script>
   <script>
     // Copie hors ligne pour l'application installée (seulement si la page est servie par un site).
