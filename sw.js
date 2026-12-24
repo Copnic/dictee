@@ -7,7 +7,7 @@
  * Quand tu modifies un fichier de l'application, change le numéro de VERSION :
  * les téléphones téléchargeront alors la nouvelle version.
  */
-var VERSION = "dictee-v7";
+var VERSION = "dictee-v8";
 
 var FICHIERS = [
   "./",
@@ -18,6 +18,9 @@ var FICHIERS = [
   "js/explications.js",
   "js/carnet.js",
   "js/motivation.js",
+  "js/partage.js",
+  "js/qrcode.js",
+  "js/enregistrement.js",
   "js/clavier.js",
   "js/decoupage.js",
   "js/voix.js",

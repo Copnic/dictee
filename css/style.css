@@ -585,3 +585,52 @@ kbd {
 .badges li.gagne { border-color: color-mix(in srgb, var(--n-mots) 55%, transparent); }
 .badge-icone { font-size: 2rem; line-height: 1.1; }
 .nouveaux-badges .badge-icone { font-size: 2.2rem; }
+
+/* ---------- Lien de partage et QR code ---------- */
+.lien-partage { margin-top: .8rem; padding-top: .8rem; border-top: 1px dashed var(--bordure); }
+.lien-partage input { width: 100%; font-size: .85rem; color: var(--discret); }
+.lien-partage .rangee { margin: .6rem 0 0; }
+.qr-code { margin-top: .8rem; text-align: center; }
+.qr-code svg { width: min(100%, 340px); height: auto; border-radius: 8px; box-shadow: var(--ombre); }
+
+/* ---------- Envoi du résultat ---------- */
+.partage-note h3 { margin-top: 0; }
+.partage-note input { width: 100%; }
+.partage-note .rangee { margin-bottom: 0; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+
+/* ---------- Enregistrement de la voix ---------- */
+.enregistreur summary { cursor: pointer; font-weight: 700; }
+.enregistreur summary small { font-weight: 400; color: var(--discret); }
+.enr-liste { list-style: none; padding: 0; margin: .6rem 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+.enr-liste button {
+  min-width: 2.2rem; height: 2.2rem; border-radius: 999px; border: 1px solid var(--bordure);
+  background: var(--fond); color: var(--texte); font: inherit; font-size: .85rem; cursor: pointer;
+}
+.enr-liste button.fait { background: var(--vert-fond); color: var(--vert); border-color: color-mix(in srgb, var(--vert) 40%, transparent); }
+.enr-liste button.actuel { outline: 2px solid var(--encre); outline-offset: 1px; font-weight: 700; }
+.enr-phrase { background: var(--fond); border-radius: 10px; padding: .6rem .8rem; }
+.enr-phrase p { margin: .2rem 0 0; font-family: var(--serif); font-size: 1.1rem; }
+#btn-enr.en-cours { background: var(--rouge); border-color: var(--rouge); color: #fff; animation: clignote 1.2s ease-in-out infinite; }
+@keyframes clignote { 50% { opacity: .7; } }
+
+/* ---------- Impression de la correction ---------- */
+.impression-entete { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff !important; color: #000; font-size: 12pt; }
+  .entete, .onglets, .rangee, .partage-note, #nouveaux-badges, #message-carnet, .clavier, .confetti,
+  #ecran-choix, #ecran-dictee, .explications > .aide, .panneau:not(#onglet-dictee) { display: none !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  .impression-entete { display: flex; justify-content: space-between; border-bottom: 1px solid #000; margin-bottom: 8pt; }
+  .impression-entete p { margin: 0 0 4pt; }
+  .carte { box-shadow: none !important; border: 1px solid #bbb !important; break-inside: avoid; background: #fff !important; }
+  .resultat { overflow: visible; }
+  .texte-corrige, .explications-liste li { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+}
+.enr-commandes { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: .45rem; margin: .7rem 0 .3rem; }
+.enr-commandes .btn { white-space: nowrap; padding-left: .7rem; padding-right: .7rem; }
+.enregistreur .case { display: flex; align-items: center; gap: .5rem; margin: .4rem 0 .6rem; }

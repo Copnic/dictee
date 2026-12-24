@@ -119,4 +119,28 @@
     egal("baisse", M.comparaison(13, 14).ecart, -1);
     egal("même note", M.comparaison(14, 14).ecart, 0);
   });
+
+  section("Partage : lien, message, QR code");
+  lancer("partage", function () {
+    var P = Dictee.partage, Q = Dictee.qrcode;
+    var texte = "Léa a préparé son cartable. « Demain, c'est la rentrée ! » dit-elle… L'œil vif.";
+    var lien = P.lienDictee("Ma dictée", texte);
+    egal("le lien pointe vers le site en ligne", lien.indexOf("https://copnic.github.io/dictee/#d=") === 0, true);
+    egal("le texte n'est pas lisible dans le lien", lien.indexOf("cartable") < 0, true);
+    egal("aller-retour (accents, guillemets, œ)", P.lireLien(lien.slice(lien.indexOf("#"))), { titre: "Ma dictée", texte: texte });
+    egal("lien abîmé : rien", P.lireLien("#d=%%%"), null);
+    egal("pas de dictée dans l'adresse", P.lireLien("#reglages"), null);
+    egal("empreinte stable (espaces ignorés)", P.empreinte("Le  chat\ndort.") === P.empreinte("Le chat dort."), true);
+    egal("empreinte différente pour un autre texte", P.empreinte("Le chat dort.") !== P.empreinte("Le chien dort."), true);
+    var msg = P.messageNote({ titre: "La rentrée", niveau: "debutant", note: 17.5, nbFautes: 3,
+      compte: { orthographe: 2, accent: 1, majuscule: 0, ponctuation: 0, oubli: 0, ajout: 0 } }, " Koffi ", new Date(2026, 11, 24));
+    egal("message : nom, note, détail", [/👤 Koffi\n/.test(msg), /17,5\/20/.test(msg), /2 × faute d'orthographe, 1 × faute d'accent/.test(msg)],
+      [true, true, true]);
+    egal("lien WhatsApp", P.lienWhatsApp("a b").indexOf("https://wa.me/?text=a%20b"), 0);
+    egal("QR : version 1 pour un texte court", Q.matrice("Bonjour").length, 21);
+    egal("QR : 17 octets tiennent en version 1", Q.encoder("a".repeat(17)).version, 1);
+    egal("QR : 18 octets passent en version 2", Q.encoder("a".repeat(18)).version, 2);
+    egal("QR : capacité maximale 2953 octets", [Q.encoder("a".repeat(2953)).version, Q.matrice("a".repeat(2954))], [40, null]);
+    egal("QR : SVG produit", /^<svg/.test(Q.svg("Bonjour")), true);
+  });
 })();

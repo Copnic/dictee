@@ -57,11 +57,32 @@ La lecture utilise les voix installées sur ton appareil. Si un message indique 
    Un nouveau badge est annoncé sur l'écran de correction. Les badges gagnés restent, même si tu effaces l'historique.
 6. L'onglet **Historique** montre tes notes, ta moyenne et la courbe de ta progression.
 
+## Pour l'enseignant
+
+**🔗 Partager une dictée avec la classe.** Dans *Utiliser mon propre texte*, écris le texte puis touche
+*Créer un lien pour la classe*. Le texte est rangé dans le lien lui-même (après le `#`, codé pour que l'élève ne le lise pas) :
+aucun serveur n'est nécessaire et rien n'est envoyé sur Internet. Envoie le lien sur WhatsApp, copie-le, ou affiche le
+**QR code** au tableau : en l'ouvrant, chaque élève commence directement la dictée.
+Les liens pointent vers le site en ligne (https://copnic.github.io/dictee/).
+
+**🎙 Enregistrer sa voix.** Sur l'écran de la dictée, ouvre *Enregistrer ma voix* **avant** la dictée (le panneau affiche le texte).
+Lis chaque phrase dans le micro (● Enregistrer, puis ■ Arrêter) ; tu peux réécouter et refaire chaque phrase.
+L'application lit ensuite ta voix à la place de la voix de synthèse (case *Lire la dictée avec ma voix*), y compris en dictée
+automatique et en vitesse lente. Une phrase non enregistrée est lue par la voix de synthèse.
+Les enregistrements restent **sur cet appareil** (ils ne passent pas dans le lien de partage) : c'est utile pour un téléphone
+ou un ordinateur partagé en classe. Le micro demande l'adresse en ligne (https), il ne marche pas en ouvrant le fichier directement.
+
+**📤 Recevoir les résultats.** Après la correction, l'élève écrit son nom et touche *WhatsApp* : le message est prêt
+(dictée, nom, note, détail des fautes, date). Il peut aussi le copier ou utiliser *Partager…*.
+**🖨 Imprimer / PDF** donne une page propre : nom, date, note, texte corrigé, explications et texte original.
+Pour un PDF, choisis « Enregistrer au format PDF » comme imprimante.
+
 ## Pas de voix française sur l'appareil ?
 
 L'application utilise les voix installées sur l'appareil. S'il n'y a pas de voix française, un message s'affiche au-dessus
 du lecteur avec **📲 Comment installer une voix française ?** : les étapes s'affichent automatiquement pour Android, iPhone,
 Windows ou Mac (des boutons permettent de choisir un autre appareil). Après l'installation, touche *J'ai installé la voix : vérifier*.
+Autre solution : l'enseignant peut enregistrer sa propre voix (voir ci-dessus).
 
 ## Choisir ou créer sa voix (onglet *Réglages*)
 
@@ -139,7 +160,7 @@ Si tu modifies l'application après l'avoir mise en ligne, change le numéro `VE
 
 ## Données
 
-Tout est enregistré dans le navigateur (`localStorage`) : l'historique, le carnet de mots, les badges, le barème, le brouillon, les voix personnalisées et les options. Rien n'est envoyé sur Internet.
+Tout est enregistré dans le navigateur (`localStorage`) : l'historique, le carnet de mots, les badges, le nom de l'élève, les voix enregistrées (IndexedDB), le barème, le brouillon, les voix personnalisées et les options. Rien n'est envoyé sur Internet.
 Ces données sont propres à chaque navigateur. Vider les données du site les efface.
 
 ## Pour les développeurs
@@ -160,6 +181,9 @@ js/correction.js    alignement mot à mot, classement des fautes, note
 js/explications.js  explication des fautes et homophones
 js/carnet.js        carnet des mots à revoir
 js/motivation.js    dictée du jour, série de jours, badges, encouragements
+js/partage.js       lien de dictée (#d=…), message de résultat, copie
+js/qrcode.js        QR code en SVG, sans bibliothèque (norme ISO 18004, niveau L)
+js/enregistrement.js  voix de l'enseignant : micro, IndexedDB, lecture
 js/historique.js    localStorage et graphique SVG
 js/app.js           liaison avec l'interface
 tests/tests.html    tests automatiques

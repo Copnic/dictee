@@ -92,8 +92,25 @@
           <input id="perso-titre" type="text" placeholder="Mon texte">
           <label for="perso-texte">Colle ton texte ici</label>
           <textarea id="perso-texte" rows="6" placeholder="Colle ou écris le texte à dicter…"></textarea>
-          <button id="btn-perso" class="btn principal">Commencer la dictée</button>
+          <div class="rangee">
+            <button id="btn-perso" class="btn principal">Commencer la dictée</button>
+            <button id="btn-creer-lien" class="btn">🔗 Créer un lien pour la classe</button>
+          </div>
           <p id="perso-erreur" class="erreur" hidden></p>
+          <!-- Lien de partage : la dictée est rangée dans le lien lui-même -->
+          <div id="lien-partage" class="lien-partage" hidden>
+            <p class="aide">Envoie ce lien sur le groupe WhatsApp de la classe. Chaque élève l'ouvre et commence
+              directement la dictée, sans voir le texte. Tu peux aussi projeter le QR code au tableau.</p>
+            <input id="lien-texte" type="text" readonly aria-label="Lien de la dictée">
+            <div class="rangee">
+              <a id="btn-lien-whatsapp" class="btn principal" target="_blank" rel="noopener">WhatsApp</a>
+              <button id="btn-lien-partager" class="btn" hidden>Partager…</button>
+              <button id="btn-lien-copier" class="btn">Copier le lien</button>
+              <button id="btn-lien-qr" class="btn">Afficher le QR code</button>
+            </div>
+            <p id="lien-message" class="aide" aria-live="polite"></p>
+            <div id="qr-code" class="qr-code" hidden></div>
+          </div>
         </details>
       </div>
 
@@ -165,6 +182,29 @@
         <div id="clavier" class="clavier" role="group" aria-label="Clavier de la dictée" hidden></div>
         <p id="message-verrou" class="alerte verrou" hidden>🔒 La dictée est terminée et la saisie est bloquée.
           Clique sur <strong>Terminer et corriger</strong> pour voir ta note.</p>
+        <!-- Enregistrement de la voix de l'enseignant, phrase par phrase -->
+        <details id="enregistreur" class="carte enregistreur">
+          <summary>🎙 Enregistrer ma voix <small>(pour l'enseignant)</small></summary>
+          <p class="aide">⚠️ Ce panneau affiche le texte : ouvre-le avant la dictée, pas pendant.
+            Lis chaque phrase dans le micro : l'application rejouera ta voix à la place de la voix de synthèse.
+            Les enregistrements restent sur cet appareil.</p>
+          <ol id="enr-liste" class="enr-liste" aria-label="Phrases"></ol>
+          <div class="enr-phrase">
+            <span id="enr-indicateur" class="aide"></span>
+            <p id="enr-texte"></p>
+          </div>
+          <div class="enr-commandes">
+            <button id="btn-enr-precedente" class="btn" type="button" aria-label="Phrase précédente">◀</button>
+            <button id="btn-enr" class="btn principal" type="button">● Enregistrer</button>
+            <button id="btn-enr-ecouter" class="btn" type="button">▶ Écouter</button>
+            <button id="btn-enr-suivante" class="btn" type="button" aria-label="Phrase suivante">▶</button>
+          </div>
+          <p id="enr-etat" class="aide" aria-live="polite"></p>
+          <label class="case"><input type="checkbox" id="opt-ma-voix" checked>
+            <span>Lire la dictée avec ma voix (<span id="enr-compte">0</span>)</span></label>
+          <button id="btn-enr-supprimer" class="btn danger petit" type="button">Supprimer mes enregistrements</button>
+        </details>
+
         <details id="aide-clavier" class="aide-clavier" hidden>
           <summary>📱 Ton clavier propose des mots ? Désactive les suggestions</summary>
           <p>Pour une vraie dictée, le clavier ne doit pas t'aider. Désactive ses suggestions le temps de l'exercice :</p>
@@ -191,6 +231,7 @@
 
       <!-- Écran 3 : la correction -->
       <div id="ecran-correction" hidden>
+        <div id="impression-entete" class="impression-entete"></div>
         <h2 id="correction-titre">Correction</h2>
         <div class="carte resultat">
           <div id="note-bloc" class="note"><span id="note-valeur">20</span><small>/20</small></div>
@@ -228,6 +269,20 @@
         <div class="rangee">
           <button id="btn-refaire" class="btn principal">Refaire cette dictée</button>
           <button id="btn-autre" class="btn">Choisir un autre texte</button>
+        </div>
+
+        <!-- Envoyer son résultat à l'enseignant, ou l'imprimer -->
+        <div class="carte partage-note">
+          <h3>📤 Envoyer mon résultat</h3>
+          <label for="nom-eleve">Ton prénom et ton nom</label>
+          <input id="nom-eleve" type="text" maxlength="60" autocomplete="name" placeholder="Par exemple : Koffi Ahouansou">
+          <div class="rangee">
+            <a id="btn-note-whatsapp" class="btn principal" target="_blank" rel="noopener">WhatsApp</a>
+            <button id="btn-note-partager" class="btn" hidden>Partager…</button>
+            <button id="btn-note-copier" class="btn">Copier le message</button>
+            <button id="btn-imprimer" class="btn">🖨 Imprimer / PDF</button>
+          </div>
+          <p id="note-message" class="aide" aria-live="polite"></p>
         </div>
       </div>
     </section>
@@ -367,6 +422,9 @@
   <script src="js/explications.js"></script>
   <script src="js/carnet.js"></script>
   <script src="js/motivation.js"></script>
+  <script src="js/partage.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/enregistrement.js"></script>
   <script src="js/historique.js"></script>
   <script src="js/clavier.js"></script>
   <script src="js/app.js"></script>

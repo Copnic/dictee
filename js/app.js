@@ -18,6 +18,8 @@
     dictee: null,   // { id, titre, niveau, texte }
     phrases: [],    // phrases découpées (ou mots, pour une dictée de mots)
     aLire: null,    // texte prononcé pour chaque élément s'il diffère (révision : mot + phrase)
+    sons: {},       // voix enregistrée de l'enseignant : { indexPhrase: Blob }
+    resultat: null, // dernière correction (pour le partage et l'impression)
     index: 0,       // phrase en cours (0 = première)
     dejaLue: false, // la phrase en cours a-t-elle été lue au moins une fois ?
     verrouillee: false // saisie bloquée après la relecture finale
@@ -316,6 +318,7 @@
     etat.index = brouillon ? Math.min(brouillon.index || 0, etat.phrases.length - 1) : 0;
     etat.dejaLue = !!brouillon;
     $("saisie").value = brouillon ? brouillon.saisie || "" : "";
+    chargerSons();
     $("dictee-titre").textContent = dictee.titre;
     $("dictee-niveau").textContent = D.NIVEAUX[dictee.niveau] || "";
     $("dictee-niveau").className = "badge niveau-" + dictee.niveau;
@@ -349,14 +352,14 @@
     if (auto.actif) { bouclerPhrase(); $("saisie").focus(); return; }
     etat.dejaLue = true;
     mettreAJourLecteur();
-    lancerLecture(texteDe(etat.index));
+    lancerLecture([etat.index]);
     $("saisie").focus();
   }
 
   /** Lit tout le texte d'un trait (comme la première lecture d'une vraie dictée). */
   function lireTout() {
     arreterTout();
-    lancerLecture(etat.phrases.map(texteALire));
+    lancerLecture(etat.phrases.map(function (p, i) { return i; }), true);
   }
 
   /* ---------------------------------------------------------------------
@@ -388,7 +391,9 @@
   function arreterTout(message) {
     auto.tour++;
     viderMinuteurs();
+    numeroLecture++;
     D.voix.arreter();
+    D.enregistrement.arreter();
     if (auto.actif) {
       auto.actif = false;
       majBoutonAuto();
@@ -410,8 +415,8 @@
       arreterTout("⏸ En pause");
       return;
     }
-    if (!D.voix.disponible()) {
-      $("etat-lecture").textContent = "Lecture vocale indisponible";
+    if (!D.voix.disponible() && !aDesSons()) {
+      $("etat-lecture").textContent = "Lecture vocale indisponible : enregistre ta voix (🎙 plus bas).";
       return;
     }
     auto.actif = true;
@@ -467,7 +472,7 @@
         }
       }
       var texte = texteDe(etat.index);
-      D.voix.parler(texte, vitesse(), { fin: suite });
+      lireElements([etat.index], { fin: suite });
       // Filet de sécurité : si « fin de lecture » n'arrive pas (bug connu de
       // certains navigateurs), on continue après une durée largement suffisante.
       var estimation = (texte.split(" ").length * 0.6 / vitesse() + 3) * 2000;
@@ -502,7 +507,7 @@
         arreterTout("🔒 Dictée terminée : la saisie est bloquée.");
         verrouillerSaisie(true);
       }
-      D.voix.parler(textes, vitesse(), { fin: fin });
+      lireElements(etat.phrases.map(function (p, i) { return i; }), { fin: fin }, true);
       // Filet de sécurité si « fin de lecture » n'arrive jamais
       var mots = textes.join(" ").split(" ").length;
       auto.secours = setTimeout(fin, (mots * 0.6 / vitesse() + 5) * 2000);
@@ -511,14 +516,52 @@
     lireUneFois();
   }
 
-  /** Lance la voix et affiche l'état « lecture en cours ». */
-  function lancerLecture(textes) {
+  /** Lance la lecture d'éléments et affiche l'état « lecture en cours ». */
+  function lancerLecture(indices, entier) {
     var etatLecture = $("etat-lecture");
-    var ok = D.voix.parler(textes, vitesse(), {
+    var ok = lireElements(indices, {
       debut: function () { etatLecture.textContent = "🔊 Lecture…"; },
       fin: function () { etatLecture.textContent = ""; }
-    });
+    }, entier);
     if (!ok) etatLecture.textContent = "";
+  }
+
+  /* ---------------------------------------------------------------------
+   * Lecture des éléments : avec la voix enregistrée de l'enseignant quand
+   * elle existe (et que l'option est cochée), sinon avec la voix de synthèse.
+   * entier = true : lecture du texte entier (en révision : les mots seuls).
+   * ------------------------------------------------------------------- */
+  var numeroLecture = 0;
+
+  function sonDe(i) {
+    return $("opt-ma-voix").checked && etat.sons[i] ? etat.sons[i] : null;
+  }
+  function aDesSons() {
+    return $("opt-ma-voix").checked && Object.keys(etat.sons).length > 0;
+  }
+
+  function lireElements(indices, rappels, entier) {
+    rappels = rappels || {};
+    var texteDu = function (i) { return entier ? texteALire(etat.phrases[i]) : texteDe(i); };
+    var tour = ++numeroLecture;
+    D.enregistrement.arreter();
+    // Aucune phrase enregistrée : une seule lecture de synthèse, plus fluide
+    if (!indices.some(sonDe)) return D.voix.parler(indices.map(texteDu), vitesse(), rappels);
+    if (!D.voix.disponible() && !indices.every(sonDe)) {
+      // Pas de synthèse : on ne lit que les phrases enregistrées
+      indices = indices.filter(sonDe);
+    }
+    var k = 0, premier = true;
+    function debut() { if (premier && rappels.debut) rappels.debut(); premier = false; }
+    function suivant() {
+      if (tour !== numeroLecture) return; // lecture annulée
+      if (k >= indices.length) { if (rappels.fin) rappels.fin(); return; }
+      var i = indices[k++], son = sonDe(i);
+      if (son) D.enregistrement.jouer(son, vitesse(), { debut: debut, fin: suivant });
+      else D.voix.parler(texteDu(i), vitesse(), { debut: debut, fin: suivant });
+    }
+    suivant();
+    return true;
   }
 
   function phraseSuivante() {
@@ -624,7 +667,7 @@
       alerte.hidden = false;
     } else if (!D.voix.listeVoix().length) {
       texte.textContent = "Aucune voix française n'a été trouvée sur cet appareil : la lecture risque d'avoir un accent étranger. " +
-        "Tu peux en installer une gratuitement, en deux minutes.";
+        "Tu peux en installer une gratuitement, en deux minutes, ou enregistrer ta propre voix (🎙 plus bas).";
       if ($("guide-voix").hidden) afficherGuideVoix(appareil());
       $("guide-voix").hidden = false;
       alerte.hidden = false;
@@ -717,6 +760,202 @@
     return html;
   }
 
+  /* =====================================================================
+   * Voix de l'enseignant enregistrée phrase par phrase
+   * ===================================================================== */
+  var enr = { index: 0 };
+
+  /** Clé des enregistrements : l'empreinte du texte (le même texte retrouve ses sons). */
+  function cleSons() {
+    return "t:" + D.partage.empreinte(etat.dictee.texte);
+  }
+
+  function chargerSons() {
+    etat.sons = {};
+    enr.index = 0;
+    var revision = etat.dictee.niveau === "revision";
+    // La révision change de mots à chaque fois : pas d'enregistrement possible
+    $("enregistreur").hidden = revision || !D.enregistrement.disponible();
+    $("enregistreur").open = false;
+    majEnregistreur();
+    if (revision) return;
+    var cle = cleSons(), dictee = etat.dictee;
+    D.enregistrement.charger(cle).then(function (sons) {
+      if (etat.dictee !== dictee) return; // l'utilisateur a changé de dictée entre-temps
+      etat.sons = sons;
+      majEnregistreur();
+    });
+  }
+
+  /** Met à jour le panneau d'enregistrement. */
+  function majEnregistreur() {
+    var n = etat.phrases.length, faits = Object.keys(etat.sons).length;
+    var enCours = D.enregistrement.enregistre();
+    $("enr-indicateur").textContent = (etat.dictee && etat.dictee.mots ? "Mot " : "Phrase ") + (enr.index + 1) + " / " + n +
+      (etat.sons[enr.index] ? " · ✔ enregistrée" : "");
+    $("enr-texte").textContent = etat.phrases[enr.index] || "";
+    $("enr-liste").innerHTML = etat.phrases.map(function (p, i) {
+      return '<li><button type="button" data-i="' + i + '" class="' + (etat.sons[i] ? "fait" : "") +
+        (i === enr.index ? " actuel" : "") + '" aria-label="' + (i + 1) + (etat.sons[i] ? " (enregistrée)" : "") + '">' +
+        (i + 1) + "</button></li>";
+    }).join("");
+    $("btn-enr").textContent = enCours ? "■ Arrêter" : (etat.sons[enr.index] ? "● Refaire" : "● Enregistrer");
+    $("btn-enr").classList.toggle("en-cours", enCours);
+    $("btn-enr-ecouter").disabled = enCours || !etat.sons[enr.index];
+    $("btn-enr-precedente").disabled = enCours || enr.index === 0;
+    $("btn-enr-suivante").disabled = enCours || enr.index >= n - 1;
+    $("enr-compte").textContent = faits + " / " + n + " " + (etat.dictee && etat.dictee.mots ? "mots" : "phrases") +
+      " enregistrée" + (etat.dictee && etat.dictee.mots ? "s" : "s");
+    $("opt-ma-voix").parentNode.hidden = !faits;
+    $("btn-enr-supprimer").hidden = !faits;
+  }
+
+  /** Bouton ● Enregistrer / ■ Arrêter. */
+  function basculerEnregistrement() {
+    var etatEnr = $("enr-etat");
+    if (D.enregistrement.enregistre()) {
+      var index = enr.index, cle = cleSons(), dictee = etat.dictee;
+      D.enregistrement.arreterEnregistrement().then(function (blob) {
+        if (!blob) { etatEnr.textContent = "Aucun son reçu du micro. Réessaie."; majEnregistreur(); return null; }
+        return D.enregistrement.sauver(cle, index, blob).then(function (sons) {
+          if (etat.dictee !== dictee) return;
+          etat.sons = sons;
+          etatEnr.textContent = "✔ Phrase " + (index + 1) + " enregistrée.";
+          // On passe à la phrase suivante pas encore enregistrée
+          if (enr.index === index && index < etat.phrases.length - 1) enr.index++;
+          majEnregistreur();
+        });
+      }).catch(function () {
+        etatEnr.textContent = "Impossible d'enregistrer le son sur cet appareil (mémoire pleine ou navigation privée ?).";
+        majEnregistreur();
+      });
+      return;
+    }
+    arreterTout();
+    etatEnr.textContent = "Autorise le micro si le navigateur le demande…";
+    D.enregistrement.demarrer().then(function () {
+      etatEnr.textContent = "🔴 Enregistrement… Lis la phrase, puis touche « Arrêter ».";
+      majEnregistreur();
+    }, function () {
+      etatEnr.textContent = "Le micro n'est pas accessible. Autorise-le dans les réglages du navigateur " +
+        "(il faut ouvrir l'application depuis son adresse en ligne, pas depuis un fichier).";
+      majEnregistreur();
+    });
+  }
+
+  function ecouterEnregistrement() {
+    var son = etat.sons[enr.index];
+    if (!son) return;
+    arreterTout();
+    D.enregistrement.jouer(son, 1, {});
+  }
+
+  function changerPhraseEnregistreur(i) {
+    if (D.enregistrement.enregistre() || i < 0 || i >= etat.phrases.length) return;
+    enr.index = i;
+    $("enr-etat").textContent = "";
+    majEnregistreur();
+  }
+
+  function supprimerEnregistrements() {
+    if (!confirm("Supprimer tous tes enregistrements pour ce texte ?")) return;
+    arreterTout();
+    D.enregistrement.supprimer(cleSons()).then(function () {
+      etat.sons = {};
+      enr.index = 0;
+      $("enr-etat").textContent = "Enregistrements supprimés.";
+      majEnregistreur();
+    });
+  }
+
+  /* =====================================================================
+   * Partage : lien de dictée, résultat, impression
+   * ===================================================================== */
+
+  /** Crée le lien de la dictée personnelle (pour le groupe WhatsApp de la classe). */
+  function creerLien() {
+    var texte = D.decoupage.nettoyerEspaces($("perso-texte").value);
+    var erreur = $("perso-erreur");
+    if (texte.split(" ").length < 3) {
+      erreur.textContent = "Écris d'abord le texte de la dictée (au moins quelques mots).";
+      erreur.hidden = false;
+      return;
+    }
+    erreur.hidden = true;
+    var titre = $("perso-titre").value.trim() || "Dictée de la classe";
+    var lien = D.partage.lienDictee(titre, texte);
+    $("lien-texte").value = lien;
+    $("btn-lien-whatsapp").href = D.partage.lienWhatsApp("📝 Dictée : « " + titre + " »\nOuvre ce lien pour faire la dictée :\n" + lien);
+    $("btn-lien-partager").hidden = !navigator.share;
+    $("lien-message").textContent = "";
+    $("qr-code").hidden = true;
+    $("btn-lien-qr").textContent = "Afficher le QR code";
+    $("lien-partage").hidden = false;
+  }
+
+  function basculerQr() {
+    var zone = $("qr-code");
+    if (!zone.hidden) { zone.hidden = true; $("btn-lien-qr").textContent = "Afficher le QR code"; return; }
+    var svg = D.qrcode.svg($("lien-texte").value, "QR code de la dictée");
+    if (!svg) {
+      $("lien-message").textContent = "Le texte est trop long pour un QR code : envoie plutôt le lien.";
+      return;
+    }
+    zone.innerHTML = svg + '<p class="aide">Les élèves le scannent avec l\'appareil photo de leur téléphone.</p>';
+    zone.hidden = false;
+    $("btn-lien-qr").textContent = "Cacher le QR code";
+  }
+
+  /** Ouvre la dictée contenue dans l'adresse (#d=…), si elle en contient une. */
+  function ouvrirLien() {
+    var d = D.partage.lireLien(window.location.hash);
+    if (!d) return false;
+    // On retire la dictée de l'adresse : recharger la page ne la relance pas (le brouillon s'en charge)
+    if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+    afficherOnglet("dictee");
+    commencer({ id: "partage", niveau: "perso", titre: d.titre || "Dictée de la classe", texte: d.texte });
+    return true;
+  }
+
+  /** Message de résultat avec le nom de l'élève. */
+  function messageResultat() {
+    return D.partage.messageNote(etat.resultat, $("nom-eleve").value);
+  }
+
+  function majPartageNote() {
+    if (!etat.resultat) return;
+    $("btn-note-whatsapp").href = D.partage.lienWhatsApp(messageResultat());
+    $("btn-note-partager").hidden = !navigator.share;
+  }
+
+  function partagerNative(texte, message) {
+    navigator.share({ text: texte }).catch(function () { /* partage annulé */ });
+    message.textContent = "";
+  }
+
+  function copierAvecMessage(texte, message, ok) {
+    D.partage.copier(texte).then(function (reussi) {
+      message.textContent = reussi ? ok : "La copie n'a pas marché : sélectionne le texte et copie-le à la main.";
+    });
+  }
+
+  /** Prépare la page à l'impression : en-tête (nom, date) et détails ouverts. */
+  function preparerImpression() {
+    if ($("ecran-correction").hidden || !etat.resultat) return;
+    var nom = $("nom-eleve").value.trim();
+    $("impression-entete").innerHTML = "<p><b>Nom :</b> " + (nom ? echapper(nom) : "…………………………………") +
+      "</p><p><b>Date :</b> " + new Date().toLocaleDateString("fr-FR") + "</p>";
+    document.querySelectorAll("#ecran-correction details").forEach(function (d) {
+      d.dataset.ouvertAvant = d.open ? "1" : "";
+      d.open = true;
+    });
+  }
+  function apresImpression() {
+    document.querySelectorAll("#ecran-correction details").forEach(function (d) {
+      if (d.dataset.ouvertAvant !== undefined) d.open = d.dataset.ouvertAvant === "1";
+    });
+  }
+
   /** Liste « Comprendre mes fautes » : une explication par faute, dans l'ordre du texte. */
   function afficherExplications(elements) {
     var items = [];
@@ -796,6 +1035,10 @@
       duJour: etat.dictee.duJour === D.motivation.cleJour()
     });
     supprimerBrouillon();
+    etat.resultat = { titre: etat.dictee.titre, niveau: etat.dictee.niveau, note: r.note,
+      nbFautes: r.nbFautes, compte: r.compte };
+    majPartageNote();
+    $("note-message").textContent = "";
 
     // Encouragements, comparaison avec la fois précédente et nouveaux badges
     $("message-note").textContent = D.motivation.message(r.note);
@@ -1208,6 +1451,45 @@
     // Dictée du jour
     $("btn-du-jour").addEventListener("click", commencerDuJour);
 
+    // Lien de partage d'une dictée personnelle
+    $("btn-creer-lien").addEventListener("click", creerLien);
+    $("btn-lien-copier").addEventListener("click", function () {
+      copierAvecMessage($("lien-texte").value, $("lien-message"), "✔ Lien copié : colle-le dans le groupe de la classe.");
+    });
+    $("btn-lien-partager").addEventListener("click", function () {
+      partagerNative($("lien-texte").value, $("lien-message"));
+    });
+    $("btn-lien-qr").addEventListener("click", basculerQr);
+    $("lien-texte").addEventListener("focus", function () { this.select(); });
+    window.addEventListener("hashchange", ouvrirLien);
+
+    // Résultat : envoi et impression
+    $("nom-eleve").value = lire("dictee.nom", "");
+    $("nom-eleve").addEventListener("input", function () {
+      ecrire("dictee.nom", $("nom-eleve").value);
+      majPartageNote();
+    });
+    $("btn-note-copier").addEventListener("click", function () {
+      copierAvecMessage(messageResultat(), $("note-message"), "✔ Message copié : colle-le où tu veux.");
+    });
+    $("btn-note-partager").addEventListener("click", function () { partagerNative(messageResultat(), $("note-message")); });
+    $("btn-imprimer").addEventListener("click", function () { window.print(); });
+    window.addEventListener("beforeprint", preparerImpression);
+    window.addEventListener("afterprint", apresImpression);
+
+    // Enregistrement de la voix de l'enseignant
+    $("btn-enr").addEventListener("click", basculerEnregistrement);
+    $("btn-enr-ecouter").addEventListener("click", ecouterEnregistrement);
+    $("btn-enr-precedente").addEventListener("click", function () { changerPhraseEnregistreur(enr.index - 1); });
+    $("btn-enr-suivante").addEventListener("click", function () { changerPhraseEnregistreur(enr.index + 1); });
+    $("enr-liste").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-i]");
+      if (b) changerPhraseEnregistreur(Number(b.dataset.i));
+    });
+    $("btn-enr-supprimer").addEventListener("click", supprimerEnregistrements);
+    $("opt-ma-voix").checked = lire("dictee.maVoix", true);
+    $("opt-ma-voix").addEventListener("change", function () { ecrire("dictee.maVoix", $("opt-ma-voix").checked); });
+
     // Guide d'installation d'une voix française
     document.querySelectorAll(".guide-appareils [data-appareil]").forEach(function (b) {
       b.addEventListener("click", function () { afficherGuideVoix(b.dataset.appareil); });
@@ -1269,6 +1551,9 @@
 
     // Voix : la liste arrive parfois après le chargement de la page
     D.voix.init(verifierVoix);
+
+    // Dictée reçue par un lien (#d=…)
+    ouvrirLien();
 
     // Sauvegarde du brouillon si on ferme la page
     window.addEventListener("beforeunload", function () {
