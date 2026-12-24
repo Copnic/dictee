@@ -73,4 +73,50 @@
       else localStorage.setItem("dictee.carnet", sauvegarde);
     }
   });
+
+  section("Dictée du jour, série et badges");
+  lancer("motivation", function () {
+    var M = Dictee.motivation;
+    var jour = function (j, h) { return new Date(2026, 11, j, h || 10).toISOString(); };
+    egal("clé du jour", M.cleJour(new Date(2026, 0, 5, 23, 30)), "2026-01-05");
+    var t1 = M.dicteeDuJour(Dictee.textes, new Date(2026, 11, 24, 8));
+    egal("même dictée toute la journée", M.dicteeDuJour(Dictee.textes, new Date(2026, 11, 24, 22)).id, t1.id);
+    egal("autre dictée le lendemain", M.dicteeDuJour(Dictee.textes, new Date(2026, 11, 25, 8)).id !== t1.id, true);
+    egal("tous les textes passent en un cycle", (function () {
+      var vus = {};
+      for (var i = 0; i < Dictee.textes.length; i++) vus[M.dicteeDuJour(Dictee.textes, new Date(2026, 0, 1 + i, 12)).id] = 1;
+      return Object.keys(vus).length;
+    })(), Dictee.textes.length);
+
+    var l = [{ date: jour(20) }, { date: jour(22) }, { date: jour(23) }, { date: jour(23, 18) }, { date: jour(24) }];
+    egal("série de 3 jours", M.serie(l, new Date(2026, 11, 24, 20)), { jours: 3, aujourdhui: true });
+    egal("rien aujourd'hui : la série d'hier compte encore", M.serie(l, new Date(2026, 11, 25, 9)), { jours: 3, aujourdhui: false });
+    egal("série cassée", M.serie(l, new Date(2026, 11, 27, 9)).jours, 0);
+    egal("record", M.serieMax(l.concat([{ date: jour(10) }])), 3);
+    egal("dictée du jour faite", M.duJourFaite([{ titre: "A", date: jour(24) }], { titre: "A" }, new Date(2026, 11, 24, 20)), true);
+    egal("pas faite hier", M.duJourFaite([{ titre: "A", date: jour(23) }], { titre: "A" }, new Date(2026, 11, 24, 20)), false);
+
+    var sauvegarde = localStorage.getItem("dictee.badges");
+    try {
+      localStorage.removeItem("dictee.badges");
+      var c = { orthographe: 0, accent: 0, majuscule: 0, ponctuation: 0, oubli: 0, ajout: 0 };
+      var h = [{ date: jour(24), titre: "A", niveau: "debutant", note: 12, nbFautes: 4, compte: c }];
+      egal("premier badge", M.verifierBadges(h).map(function (b) { return b.id; }), ["premiere"]);
+      egal("déjà gagné : pas annoncé deux fois", M.verifierBadges(h).length, 0);
+      h.push({ date: jour(24, 12), titre: "A", niveau: "debutant", note: 20, nbFautes: 0, compte: c });
+      egal("20/20 et +8 points", M.verifierBadges(h).map(function (b) { return b.id; }), ["sans-faute", "progres"]);
+      egal("carnet : 10 mots maîtrisés", M.verifierBadges(h, 10).map(function (b) { return b.id; }), ["carnet"]);
+      egal("13 badges en tout", M.BADGES.length, 13);
+    } finally {
+      if (sauvegarde === null) localStorage.removeItem("dictee.badges");
+      else localStorage.setItem("dictee.badges", sauvegarde);
+    }
+
+    egal("message 20/20", /Parfait/.test(M.message(20)), true);
+    egal("message note faible encourageant", /décourage/.test(M.message(4)), true);
+    egal("pas d'essai précédent", M.comparaison(14, undefined), null);
+    egal("progression", M.comparaison(16.5, 14).texte, "📈 +2,5 points depuis la dernière fois (14 → 16,5) : bravo !");
+    egal("baisse", M.comparaison(13, 14).ecart, -1);
+    egal("même note", M.comparaison(14, 14).ecart, 0);
+  });
 })();

@@ -249,6 +249,7 @@
     profil: trouverProfil,
     voixSysteme: voixSysteme,
     listeVoix: function () { return voixFrancaises.slice(); },
+    recharger: chargerVoix, // relit la liste des voix (après l'installation d'une voix)
     // voix personnalisées
     lirePerso: lirePerso,
     enregistrerPerso: enregistrerPerso,

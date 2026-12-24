@@ -10,6 +10,7 @@
   "use strict";
 
   var CLE = "dictee.carnet";
+  var CLE_MAITRISES = "dictee.carnet.maitrises"; // nombre de mots retirés du carnet (pour les badges)
   var REUSSITES_POUR_SORTIR = 3;
   var MAXIMUM = 300;       // au-delà, on oublie les mots les plus anciens
   var TAILLE_REVISION = 10; // nombre de mots par révision
@@ -58,7 +59,10 @@
     c[mot].serie++;
     c[mot].vu = new Date().toISOString();
     var serie = c[mot].serie;
-    if (serie >= REUSSITES_POUR_SORTIR) delete c[mot];
+    if (serie >= REUSSITES_POUR_SORTIR) {
+      delete c[mot];
+      try { localStorage.setItem(CLE_MAITRISES, String(maitrises() + 1)); } catch (e) { /* stockage plein */ }
+    }
     ecrire(c);
     return serie;
   }
@@ -78,6 +82,11 @@
     }).slice(0, n || TAILLE_REVISION);
   }
 
+  /** Nombre total de mots retirés du carnet après 3 réussites. */
+  function maitrises() {
+    return Number(localStorage.getItem(CLE_MAITRISES)) || 0;
+  }
+
   function retirer(mot) {
     var c = lire();
     delete c[mot];
@@ -95,6 +104,7 @@
     noterErreur: noterErreur,
     noterReussite: noterReussite,
     retirer: retirer,
+    maitrises: maitrises,
     effacer: effacer
   };
 })(window.Dictee = window.Dictee || {});

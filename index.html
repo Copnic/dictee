@@ -58,6 +58,19 @@
           <img class="accueil-image" src="images/classe-dictee.jpg" width="1200" height="1200"
                alt="Dans une classe au Bénin, l'enseignant lit la dictée pendant que les élèves écrivent dans leur cahier">
         </div>
+        <!-- Dictée du jour et série de jours d'affilée -->
+        <div id="du-jour" class="carte du-jour">
+          <div class="du-jour-texte">
+            <p class="du-jour-etiquette">📅 Dictée du jour</p>
+            <h3 id="du-jour-titre"></h3>
+            <p id="du-jour-niveau" class="aide"></p>
+          </div>
+          <div class="du-jour-actions">
+            <p id="serie" class="serie"></p>
+            <button id="btn-du-jour" class="btn principal">Commencer</button>
+          </div>
+        </div>
+
         <!-- Carnet des mots ratés (caché tant qu'il est vide) -->
         <div id="carnet" class="carte carnet" hidden>
           <div class="carnet-entete">
@@ -91,7 +104,22 @@
           <span id="dictee-niveau" class="badge"></span>
         </div>
 
-        <p id="alerte-voix" class="alerte" hidden></p>
+        <!-- Alerte « pas de voix française », avec le guide d'installation adapté à l'appareil -->
+        <div id="alerte-voix" class="alerte alerte-voix" hidden>
+          <p id="alerte-voix-texte"></p>
+          <details id="guide-voix" class="guide-voix" hidden>
+            <summary>📲 Comment installer une voix française ?</summary>
+            <div class="guide-appareils" role="group" aria-label="Choisis ton appareil">
+              <button type="button" class="btn petit" data-appareil="android">Android</button>
+              <button type="button" class="btn petit" data-appareil="ios">iPhone / iPad</button>
+              <button type="button" class="btn petit" data-appareil="windows">Windows</button>
+              <button type="button" class="btn petit" data-appareil="mac">Mac</button>
+            </div>
+            <ol id="guide-voix-etapes" class="guide-etapes"></ol>
+            <button id="btn-reverifier-voix" type="button" class="btn">J'ai installé la voix : vérifier</button>
+            <p id="guide-voix-resultat" class="aide" aria-live="polite"></p>
+          </details>
+        </div>
 
         <div class="carte lecteur">
           <div class="progression">
@@ -167,7 +195,12 @@
         <div class="carte resultat">
           <div id="note-bloc" class="note"><span id="note-valeur">20</span><small>/20</small></div>
           <ul id="resume-fautes" class="resume"></ul>
+          <div class="encouragement">
+            <p id="message-note" class="message-note"></p>
+            <p id="comparaison" class="comparaison" hidden></p>
+          </div>
         </div>
+        <div id="nouveaux-badges" class="carte nouveaux-badges" hidden></div>
         <p id="message-carnet" class="carte message-carnet" hidden></p>
 
         <h3>Ton texte corrigé</h3>
@@ -223,6 +256,8 @@
           </table>
         </div>
       </div>
+      <h3>🏅 Mes badges <span id="badges-nombre" class="aide"></span></h3>
+      <ul id="badges" class="badges"></ul>
       <button id="btn-effacer-historique" class="btn danger">Effacer l'historique</button>
     </section>
 
@@ -331,6 +366,7 @@
   <script src="js/correction.js"></script>
   <script src="js/explications.js"></script>
   <script src="js/carnet.js"></script>
+  <script src="js/motivation.js"></script>
   <script src="js/historique.js"></script>
   <script src="js/clavier.js"></script>
   <script src="js/app.js"></script>

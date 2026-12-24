@@ -20,7 +20,7 @@
 
   /**
    * Ajoute un résultat.
-   * @param {object} r { titre, niveau, note, nbFautes, compte }
+   * @param {object} r { titre, niveau, note, nbFautes, compte, duJour }
    */
   function ajouter(r) {
     var liste = lister();
@@ -30,7 +30,8 @@
       niveau: r.niveau,
       note: r.note,
       nbFautes: r.nbFautes,
-      compte: r.compte
+      compte: r.compte,
+      duJour: !!r.duJour   // faite comme « dictée du jour »
     });
     if (liste.length > MAXIMUM) liste = liste.slice(liste.length - MAXIMUM);
     localStorage.setItem(CLE, JSON.stringify(liste));

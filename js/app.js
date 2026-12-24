@@ -117,7 +117,46 @@
       conteneur.appendChild(bloc);
     });
     afficherReprise();
+    afficherDuJour();
     afficherCarnet();
+  }
+
+  /* =====================================================================
+   * Dictée du jour et série de jours d'affilée
+   * ===================================================================== */
+  function texteDuJour() {
+    return D.motivation.dicteeDuJour(D.textes);
+  }
+
+  function afficherDuJour() {
+    var t = texteDuJour(), liste = D.historique.lister();
+    if (!t) { $("du-jour").hidden = true; return; }
+    $("du-jour-titre").textContent = t.titre;
+    $("du-jour-niveau").textContent = (D.NIVEAUX[t.niveau] || "") + " · " +
+      (t.mots ? t.mots.length + " mots" : D.decoupage.compterMots(t.texte) + " mots");
+    var faite = D.motivation.duJourFaite(liste, t);
+    var b = $("btn-du-jour");
+    b.textContent = faite ? "✅ Faite ! La refaire" : "Commencer";
+    b.classList.toggle("principal", !faite);
+    $("du-jour").classList.toggle("faite", faite);
+
+    var s = D.motivation.serie(liste);
+    var serie = $("serie");
+    if (s.jours >= 1 && s.aujourdhui) {
+      serie.innerHTML = "🔥 <b>" + s.jours + "</b> jour" + (s.jours > 1 ? "s" : "") + " d'affilée" +
+        (s.jours === 1 ? " : reviens demain !" : " !");
+    } else if (s.jours >= 1) {
+      serie.innerHTML = "🔥 <b>" + s.jours + "</b> jour" + (s.jours > 1 ? "s" : "") +
+        " d'affilée : fais une dictée aujourd'hui pour continuer !";
+    } else {
+      serie.textContent = "Fais une dictée chaque jour pour allumer ta série 🔥";
+    }
+    serie.classList.toggle("eteinte", !s.jours);
+  }
+
+  function commencerDuJour() {
+    var t = texteDuJour();
+    if (t) commencer(Object.assign({}, t, { duJour: D.motivation.cleJour() }));
   }
 
   /* =====================================================================
@@ -259,7 +298,8 @@
   /** Démarre une nouvelle dictée (ou reprend un brouillon si fourni). */
   function commencer(dictee, brouillon) {
     arreterTout();
-    etat.dictee = { id: dictee.id, titre: dictee.titre, niveau: dictee.niveau, texte: dictee.texte };
+    etat.dictee = { id: dictee.id, titre: dictee.titre, niveau: dictee.niveau, texte: dictee.texte,
+      duJour: dictee.duJour || null };
     if (dictee.mots) {
       // Dictée de mots : chaque « phrase » est un mot ; le texte de référence les met bout à bout
       etat.dictee.mots = dictee.mots.slice();
@@ -530,19 +570,77 @@
     if (bloquer) $("btn-corriger").focus();
   }
 
+  /* Étapes pour installer une voix française, selon l'appareil. */
+  var GUIDES_VOIX = {
+    android: [
+      "Ouvre <b>Paramètres</b> → <b>Système</b> → <b>Langues et saisie</b> → <b>Synthèse vocale</b> " +
+        "(Samsung : <b>Gestion globale</b> → <b>Synthèse vocale</b>). Astuce : tape « synthèse vocale » dans la recherche des Paramètres.",
+      "Comme moteur, choisis <b>Services Google Speech</b> (ou « Synthèse vocale de Google »). S'il n'apparaît pas, " +
+        "installe gratuitement l'application <b>Speech Services by Google</b> depuis le Play Store.",
+      "Touche la roue dentée ⚙ à côté du moteur → <b>Installer des données vocales</b> → <b>Français (France)</b>, et télécharge une voix.",
+      "Ferme complètement l'application Dictée, puis rouvre-la. Utilise de préférence <b>Chrome</b>."
+    ],
+    ios: [
+      "Ouvre <b>Réglages</b> → <b>Accessibilité</b> → <b>Contenu énoncé</b> → <b>Voix</b>.",
+      "Choisis <b>Français</b>, puis touche une voix pour la télécharger. Les voix « Améliorée » sont plus naturelles.",
+      "Ferme l'application Dictée (balaye-la vers le haut), puis rouvre-la."
+    ],
+    windows: [
+      "Ouvre <b>Paramètres</b> → <b>Heure et langue</b> → <b>Voix</b>.",
+      "Touche <b>Ajouter des voix</b>, choisis <b>Français (France)</b> et installe-la.",
+      "Ferme puis rouvre le navigateur. Avec <b>Edge</b>, des voix françaises très naturelles sont déjà disponibles."
+    ],
+    mac: [
+      "Ouvre <b>Réglages Système</b> → <b>Accessibilité</b> → <b>Contenu énoncé</b>.",
+      "À côté de <b>Voix du système</b>, ouvre <b>Gérer les voix</b>, puis coche et télécharge une voix française.",
+      "Ferme puis rouvre le navigateur."
+    ]
+  };
+
+  /** Type d'appareil, pour afficher les bonnes étapes. */
+  function appareil() {
+    var ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+    if (/Android/i.test(ua)) return "android";
+    if (/Macintosh/.test(ua)) return "mac";
+    return "windows";
+  }
+
+  /** Affiche les étapes du guide pour l'appareil choisi. */
+  function afficherGuideVoix(type) {
+    $("guide-voix-etapes").innerHTML = GUIDES_VOIX[type].map(function (e) { return "<li>" + e + "</li>"; }).join("");
+    document.querySelectorAll(".guide-appareils [data-appareil]").forEach(function (b) {
+      b.classList.toggle("actif", b.dataset.appareil === type);
+      b.setAttribute("aria-pressed", b.dataset.appareil === type ? "true" : "false");
+    });
+  }
+
   /** Affiche un avertissement si aucune voix française n'est disponible. */
   function verifierVoix() {
-    var alerte = $("alerte-voix");
+    var alerte = $("alerte-voix"), texte = $("alerte-voix-texte");
     if (!D.voix.disponible()) {
-      alerte.textContent = "Ton navigateur ne permet pas la lecture vocale. Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.";
+      texte.textContent = "Ton navigateur ne permet pas la lecture vocale. Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.";
+      $("guide-voix").hidden = true;
       alerte.hidden = false;
     } else if (!D.voix.listeVoix().length) {
-      alerte.textContent = "Aucune voix française n'a été trouvée sur cet appareil. La lecture risque d'avoir un accent étranger : installe une voix française dans les réglages de ton système.";
+      texte.textContent = "Aucune voix française n'a été trouvée sur cet appareil : la lecture risque d'avoir un accent étranger. " +
+        "Tu peux en installer une gratuitement, en deux minutes.";
+      if ($("guide-voix").hidden) afficherGuideVoix(appareil());
+      $("guide-voix").hidden = false;
       alerte.hidden = false;
     } else {
       alerte.hidden = true;
     }
     remplirChoixVoix();
+  }
+
+  /** Bouton « J'ai installé la voix » : on relit la liste des voix. */
+  function reverifierVoix() {
+    D.voix.recharger();
+    verifierVoix();
+    $("guide-voix-resultat").textContent = D.voix.listeVoix().length ? "" :
+      "Toujours aucune voix française. Ferme complètement l'application (ou le navigateur), puis rouvre-la.";
+    if (D.voix.listeVoix().length) $("etat-lecture").textContent = "✅ Voix française trouvée !";
   }
 
   /* =====================================================================
@@ -662,12 +760,13 @@
       ignorerMajuscules: !!etat.dictee.mots
     });
 
+    // Note précédente sur ce même texte (avant d'enregistrer celle-ci)
+    var precedente;
+    D.historique.lister().forEach(function (h) { if (h.titre === etat.dictee.titre) precedente = h.note; });
+
     // Note colorée selon le résultat
-    var note = $("note-valeur");
-    note.textContent = nombre(r.note);
     var bloc = $("note-bloc");
     bloc.className = "note " + (r.note >= 15 ? "bonne" : r.note >= 10 ? "moyenne" : "faible");
-    bloc.style.setProperty("--pct", (r.note / 20) * 100); // remplissage de l'anneau
 
     // Résumé des fautes par catégorie
     var lignes = Object.keys(r.compte).filter(function (k) { return r.compte[k] > 0; }).map(function (k) {
@@ -691,12 +790,104 @@
     $("texte-original").textContent = D.decoupage.nettoyerEspaces(etat.dictee.texte);
 
     // Étape 4 : enregistrement dans l'historique
-    D.historique.ajouter({
+    var liste = D.historique.ajouter({
       titre: etat.dictee.titre, niveau: etat.dictee.niveau,
-      note: r.note, nbFautes: r.nbFautes, compte: r.compte
+      note: r.note, nbFautes: r.nbFautes, compte: r.compte,
+      duJour: etat.dictee.duJour === D.motivation.cleJour()
     });
     supprimerBrouillon();
+
+    // Encouragements, comparaison avec la fois précédente et nouveaux badges
+    $("message-note").textContent = D.motivation.message(r.note);
+    var comp = D.motivation.comparaison(r.note, precedente);
+    $("comparaison").hidden = !comp;
+    if (comp) {
+      $("comparaison").textContent = comp.texte;
+      $("comparaison").className = "comparaison " + (comp.ecart > 0 ? "hausse" : comp.ecart < 0 ? "baisse" : "");
+    }
+    var nouveaux = D.motivation.verifierBadges(liste, D.carnet.maitrises());
+    afficherNouveauxBadges(nouveaux);
+
     afficherEcran("correction");
+    animerNote(r.note, r.note >= 20 || (comp && comp.ecart > 0) || nouveaux.length > 0);
+  }
+
+  /** Préférence « réduire les animations » du système. */
+  function sansAnimation() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  /** La note monte de 0 jusqu'au résultat, l'anneau se remplit ; fête si bon résultat. */
+  function animerNote(note, fete) {
+    var bloc = $("note-bloc"), valeur = $("note-valeur");
+    var poser = function (n) {
+      valeur.textContent = nombre(Math.round(n * 2) / 2);
+      bloc.style.setProperty("--pct", (n / 20) * 100);
+    };
+    if (sansAnimation()) { poser(note); valeur.textContent = nombre(note); return; }
+    var debut = null, duree = 900;
+    function etape(t) {
+      if (debut === null) debut = t;
+      var p = Math.min(1, (t - debut) / duree);
+      var ease = 1 - Math.pow(1 - p, 3);
+      if (p < 1) { poser(note * ease); requestAnimationFrame(etape); }
+      else {
+        poser(note);
+        valeur.textContent = nombre(note); // valeur exacte (ex. 13,75)
+        if (fete) feter();
+      }
+    }
+    poser(0);
+    requestAnimationFrame(etape);
+  }
+
+  /** Petite pluie de confettis autour de la note. */
+  function feter() {
+    var zone = document.querySelector("#ecran-correction .resultat");
+    var couleurs = ["#2043a1", "#1d8a50", "#e2a400", "#c2410c", "#7a3fb0", "#e84a5f"];
+    var bloc = $("note-bloc");
+    var x = bloc.offsetLeft + bloc.offsetWidth / 2, y = bloc.offsetTop + bloc.offsetHeight / 2;
+    for (var i = 0; i < 28; i++) {
+      var c = document.createElement("span");
+      c.className = "confetti";
+      var angle = (i / 28) * Math.PI * 2 + Math.random() * 0.4;
+      var distance = 70 + Math.random() * 70;
+      c.style.left = x + "px";
+      c.style.top = y + "px";
+      c.style.background = couleurs[i % couleurs.length];
+      c.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+      c.style.setProperty("--dy", Math.sin(angle) * distance + "px");
+      c.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      zone.appendChild(c);
+      setTimeout(function (el) { el.remove(); }, 1400, c);
+    }
+    bloc.classList.remove("rebond");
+    void bloc.offsetWidth;
+    bloc.classList.add("rebond");
+  }
+
+  /** Carte « Nouveau badge ! » sur l'écran de correction. */
+  function afficherNouveauxBadges(nouveaux) {
+    var carte = $("nouveaux-badges");
+    carte.hidden = !nouveaux.length;
+    carte.innerHTML = nouveaux.length ? "<h3>🏅 Nouveau" + (nouveaux.length > 1 ? "x badges" : " badge") + " !</h3><ul>" +
+      nouveaux.map(function (b) {
+        return '<li><span class="badge-icone">' + b.icone + "</span><span><b>" + echapper(b.nom) + "</b><br><small>" +
+          echapper(b.but) + "</small></span></li>";
+      }).join("") + "</ul>" : "";
+  }
+
+  /** Grille de tous les badges dans l'onglet Progression. */
+  function afficherBadges() {
+    var gagnes = D.motivation.badgesGagnes(), total = D.motivation.BADGES.length;
+    var n = D.motivation.BADGES.filter(function (b) { return gagnes[b.id]; }).length;
+    $("badges-nombre").textContent = n + " / " + total;
+    $("badges").innerHTML = D.motivation.BADGES.map(function (b) {
+      var g = gagnes[b.id];
+      return '<li class="' + (g ? "gagne" : "verrouille") + '" title="' + echapper(b.but) + '">' +
+        '<span class="badge-icone" aria-hidden="true">' + (g ? b.icone : "🔒") + "</span><b>" + echapper(b.nom) +
+        "</b><small>" + (g ? "Gagné le " + new Date(g).toLocaleDateString("fr-FR") : echapper(b.but)) + "</small></li>";
+    }).join("");
   }
 
   /* =====================================================================
@@ -714,7 +905,9 @@
         '<div class="stat"><b>' + nombre(s.moyenne) + "</b><span>moyenne / 20</span></div>" +
         '<div class="stat"><b>' + nombre(s.meilleure) + "</b><span>meilleure note</span></div>" +
         '<div class="stat" title="Moyenne des 5 derniers essais comparée aux 5 précédents"><b>' + evo +
-        "</b><span>progression récente</span></div>";
+        "</b><span>progression récente</span></div>" +
+        '<div class="stat"><b>🔥 ' + D.motivation.serie(liste).jours + "</b><span>jours d'affilée (record : " +
+        D.motivation.serieMax(liste) + ")</span></div>";
     } else {
       stats.innerHTML = "";
     }
@@ -730,6 +923,7 @@
     $("historique-vide").hidden = liste.length > 0;
     $("historique-plein").hidden = liste.length === 0;
     $("btn-effacer-historique").hidden = liste.length === 0;
+    afficherBadges();
   }
 
   /* =====================================================================
@@ -1011,6 +1205,15 @@
     $("btn-corriger").addEventListener("click", corrigerDictee);
     $("texte-corrige").addEventListener("click", montrerExplication);
 
+    // Dictée du jour
+    $("btn-du-jour").addEventListener("click", commencerDuJour);
+
+    // Guide d'installation d'une voix française
+    document.querySelectorAll(".guide-appareils [data-appareil]").forEach(function (b) {
+      b.addEventListener("click", function () { afficherGuideVoix(b.dataset.appareil); });
+    });
+    $("btn-reverifier-voix").addEventListener("click", reverifierVoix);
+
     // Carnet de mots à revoir
     $("btn-reviser").addEventListener("click", commencerRevision);
     $("btn-vider-carnet").addEventListener("click", function () {
@@ -1024,7 +1227,7 @@
 
     // Historique
     $("btn-effacer-historique").addEventListener("click", function () {
-      if (confirm("Effacer tout l'historique ? Cette action est définitive.")) {
+      if (confirm("Effacer tout l'historique ? Cette action est définitive. Les badges déjà gagnés sont conservés.")) {
         D.historique.effacer();
         afficherHistorique();
       }

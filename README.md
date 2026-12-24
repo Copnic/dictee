@@ -19,6 +19,8 @@ La lecture utilise les voix installées sur ton appareil. Si un message indique 
    Tu peux aussi coller ton propre texte avec *Utiliser mon propre texte*.
    Pour débuter (CP – CE), le niveau **Mots** propose 7 listes de 10 mots (animaux, école, maison, famille, marché, corps, nature).
    Chaque mot est lu seul ; écris-les séparés par un espace ou un retour à la ligne. Les majuscules ne comptent pas.
+   **📅 Dictée du jour** : chaque jour, un texte différent est proposé en haut de l'accueil (le même toute la journée).
+   La carte affiche ta **série 🔥** : le nombre de jours d'affilée où tu as fait au moins une dictée.
 2. **Écoute et écris.**
 
    **🔁 Dictée automatique** (conseillé) : chaque phrase est relue en boucle pendant une durée calculée d'après sa longueur
@@ -42,14 +44,24 @@ La lecture utilise les voix installées sur ton appareil. Si un message indique 
 3. **Clique sur *Terminer et corriger*.** Tu obtiens :
    - les mots justes en vert, les fautes barrées en rouge avec la bonne orthographe à côté ;
    - les mots oubliés (soulignés en orange) et les mots en trop (barrés en violet) ;
-   - une note sur 20 et le détail des fautes ;
+   - une note sur 20 et le détail des fautes, avec un message d'encouragement adapté à la note
+     et la comparaison avec ta dernière note sur ce texte (confettis si tu progresses ou si tu as 20/20) ;
    - **💡 Comprendre mes fautes** : chaque faute est expliquée simplement (accent manquant, pluriel, « -er » ou « -é »,
      lettres doubles…). Les homophones courants (a/à, et/est, son/sont, on/ont, ou/où, ces/ses, ce/se, la/là…) sont repérés,
      avec un moyen de les distinguer. Touche une faute dans le texte corrigé pour voir son explication.
 4. **📒 Carnet de mots à revoir** : chaque mot raté est noté automatiquement, avec sa phrase. Sur l'écran d'accueil,
    *Réviser mes erreurs* dicte jusqu'à 10 de ces mots : chacun est lu seul, puis dans sa phrase, puis seul de nouveau
    (utile pour « et / est »). Un mot sort du carnet quand il est réussi 3 fois de suite (●●●) ; une nouvelle erreur remet sa série à zéro.
-5. L'onglet **Historique** montre tes notes, ta moyenne et la courbe de ta progression.
+5. **🏅 Badges** (onglet *Progression*) : 13 badges à gagner, par exemple *Zéro faute*, *Maître des accents*
+   (5 dictées sans faute d'accent), *Une semaine entière* (7 jours d'affilée) ou *Carnet maîtrisé* (10 mots retirés du carnet).
+   Un nouveau badge est annoncé sur l'écran de correction. Les badges gagnés restent, même si tu effaces l'historique.
+6. L'onglet **Historique** montre tes notes, ta moyenne et la courbe de ta progression.
+
+## Pas de voix française sur l'appareil ?
+
+L'application utilise les voix installées sur l'appareil. S'il n'y a pas de voix française, un message s'affiche au-dessus
+du lecteur avec **📲 Comment installer une voix française ?** : les étapes s'affichent automatiquement pour Android, iPhone,
+Windows ou Mac (des boutons permettent de choisir un autre appareil). Après l'installation, touche *J'ai installé la voix : vérifier*.
 
 ## Choisir ou créer sa voix (onglet *Réglages*)
 
@@ -127,7 +139,7 @@ Si tu modifies l'application après l'avoir mise en ligne, change le numéro `VE
 
 ## Données
 
-Tout est enregistré dans le navigateur (`localStorage`) : l'historique, le carnet de mots, le barème, le brouillon, les voix personnalisées et les options. Rien n'est envoyé sur Internet.
+Tout est enregistré dans le navigateur (`localStorage`) : l'historique, le carnet de mots, les badges, le barème, le brouillon, les voix personnalisées et les options. Rien n'est envoyé sur Internet.
 Ces données sont propres à chaque navigateur. Vider les données du site les efface.
 
 ## Pour les développeurs
@@ -147,6 +159,7 @@ js/reforme1990.js   variantes admises par la réforme de 1990
 js/correction.js    alignement mot à mot, classement des fautes, note
 js/explications.js  explication des fautes et homophones
 js/carnet.js        carnet des mots à revoir
+js/motivation.js    dictée du jour, série de jours, badges, encouragements
 js/historique.js    localStorage et graphique SVG
 js/app.js           liaison avec l'interface
 tests/tests.html    tests automatiques
