@@ -57,7 +57,7 @@
     egal("1 majuscule + 1 ponctuation : 19",
       C.corriger("Léa dort, puis mange.", "léa dort puis mange.").note, 19);
     egal("oubli + ajout : 18", C.corriger("Le petit chat dort.", "Le chat dort bien.").note, 18);
-    egal("la note ne descend pas sous 0", C.corriger(Dictee.textes[0].texte, "").note, 0); // ~40 mots oubliés → note plancher
+    egal("la note ne descend pas sous 0", C.corriger(Dictee.textes.filter(function (t) { return t.texte; })[0].texte, "").note, 0); // ~40 mots oubliés → note plancher
     egal("barème personnalisé (accent à 1, orthographe à 2)",
       C.corriger("Les chevaux ont été vus.", "Les chevaus ont ete vus.", { accent: 1, orthographe: 2 }).note, 17);
     egal("barème à 0 pour la ponctuation",

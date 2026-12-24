@@ -16,7 +16,8 @@
   /* ---------- État de l'application ---------- */
   var etat = {
     dictee: null,   // { id, titre, niveau, texte }
-    phrases: [],    // phrases découpées
+    phrases: [],    // phrases découpées (ou mots, pour une dictée de mots)
+    aLire: null,    // texte prononcé pour chaque élément s'il diffère (révision : mot + phrase)
     index: 0,       // phrase en cours (0 = première)
     dejaLue: false, // la phrase en cours a-t-elle été lue au moins une fois ?
     verrouillee: false // saisie bloquée après la relecture finale
@@ -71,6 +72,7 @@
    * ===================================================================== */
   /* Courte description affichée sous le nom de chaque niveau */
   var DESCRIPTIONS = {
+    mots: "Des mots seuls, lus un par un, pour débuter",
     debutant: "Phrases courtes et mots du quotidien",
     intermediaire: "Accords, passé composé et ponctuation variée",
     avance: "Participes passés, subjonctif et phrases longues",
@@ -90,7 +92,7 @@
     var conteneur = $("bibliotheque");
     var meilleures = meilleuresNotes();
     conteneur.innerHTML = "";
-    ["debutant", "intermediaire", "avance", "expert"].forEach(function (niveau) {
+    ["mots", "debutant", "intermediaire", "avance", "expert"].forEach(function (niveau) {
       var bloc = document.createElement("section");
       bloc.className = "niveau niveau-" + niveau;
       bloc.innerHTML = '<div class="niveau-entete"><img class="icone-niveau" src="images/niveau-' + niveau +
@@ -101,11 +103,11 @@
       D.textes.filter(function (t) { return t.niveau === niveau; }).forEach(function (t) {
         var b = document.createElement("button");
         b.className = "choix-texte";
-        var nb = D.decoupage.decouperPhrases(t.texte).length;
-        var mots = D.decoupage.compterMots(t.texte);
         var record = meilleures[t.titre];
-        b.innerHTML = "<strong>" + echapper(t.titre) + '</strong><span class="meta"><span>' + nb +
-          " phrases</span><span>" + mots + " mots</span>" +
+        var meta = t.mots ? "<span>" + t.mots.length + " mots</span>"
+          : "<span>" + D.decoupage.decouperPhrases(t.texte).length + " phrases</span><span>" +
+            D.decoupage.compterMots(t.texte) + " mots</span>";
+        b.innerHTML = "<strong>" + echapper(t.titre) + '</strong><span class="meta">' + meta +
           (record !== undefined ? '<span class="meilleure" title="Ta meilleure note">★ ' + nombre(record) + "/20</span>" : "") +
           "</span>";
         b.addEventListener("click", function () { commencer(t); });
@@ -115,6 +117,114 @@
       conteneur.appendChild(bloc);
     });
     afficherReprise();
+    afficherCarnet();
+  }
+
+  /* =====================================================================
+   * Carnet de mots à revoir
+   * ===================================================================== */
+  var CERCLES = function (serie) {
+    var n = D.carnet.REUSSITES_POUR_SORTIR, t = "";
+    for (var i = 0; i < n; i++) t += i < serie ? "●" : "○";
+    return t;
+  };
+
+  /** Affiche la carte du carnet sur l'écran d'accueil (cachée s'il est vide). */
+  function afficherCarnet() {
+    var mots = D.carnet.lister();
+    $("carnet").hidden = !mots.length;
+    if (!mots.length) return;
+    $("carnet-nombre").textContent = mots.length + " mot" + (mots.length > 1 ? "s" : "");
+    $("carnet-mots").innerHTML = mots.map(function (e) {
+      return '<li title="Raté ' + e.erreurs + " fois – réussites de suite : " + e.serie + "/" +
+        D.carnet.REUSSITES_POUR_SORTIR + '"><span>' + echapper(e.mot) + '</span><small aria-hidden="true">' +
+        CERCLES(e.serie) + "</small></li>";
+    }).join("");
+    var n = Math.min(mots.length, D.carnet.TAILLE_REVISION);
+    $("btn-reviser").textContent = "📒 Réviser mes erreurs (" + n + " mot" + (n > 1 ? "s" : "") + ")";
+  }
+
+  /** Lance une dictée de révision avec les mots du carnet. */
+  function commencerRevision() {
+    var choix = D.carnet.selection();
+    if (!choix.length) return;
+    commencer({
+      id: "revision",
+      niveau: "revision",
+      titre: "Révision de mes erreurs",
+      mots: choix.map(function (e) { return e.mot; }),
+      // Le mot est lu seul, puis dans sa phrase (utile pour « et / est »), puis seul de nouveau
+      lectures: choix.map(function (e) {
+        return e.phrase ? e.mot + ". " + e.phrase + " " + e.mot + "." : e.mot;
+      })
+    });
+  }
+
+  /* Mots écrits en minuscule quelque part dans la bibliothèque (pour savoir
+   * si un mot en début de phrase est un nom propre ou non). */
+  var motsMinuscules = null;
+  function existeEnMinuscule(mot) {
+    if (!motsMinuscules) {
+      motsMinuscules = {};
+      D.textes.forEach(function (t) {
+        D.correction.decouperJetons(t.texte || t.mots.join(" ")).forEach(function (j) { motsMinuscules[j] = true; });
+      });
+    }
+    return !!motsMinuscules[mot];
+  }
+
+  /** Phrase de la dictée qui contient ce mot (pour le relire en contexte). */
+  function phraseDuMot(mot) {
+    for (var i = 0; i < etat.phrases.length; i++) {
+      if (D.correction.decouperJetons(etat.phrases[i]).indexOf(mot) >= 0) return etat.phrases[i];
+    }
+    return "";
+  }
+
+  /**
+   * Met à jour le carnet après une correction et renvoie le message à afficher.
+   * Dictée normale : chaque mot raté est ajouté. Révision : réussite ou erreur pour chaque mot.
+   */
+  function majCarnet(elements) {
+    var revision = etat.dictee.niveau === "revision";
+    var ajoutes = [], reussis = [], sortis = [], rates = [];
+    var k = 0; // rang du mot attendu (en révision, il correspond à etat.phrases[k])
+    elements.forEach(function (el) {
+      if (!el.attendu) return; // mot en trop : rien à apprendre
+      var rang = k++;
+      if (D.correction.estPonctuation(el.attendu)) return;
+      var rate = el.type === "oubli" ||
+        (el.type === "faute" && el.fautes.some(function (f) { return f !== "majuscule"; }));
+      if (revision) {
+        var mot = etat.phrases[rang];
+        if (mot === undefined) return;
+        if (rate) { D.carnet.noterErreur(mot); rates.push(mot); }
+        else if (D.carnet.noterReussite(mot) >= D.carnet.REUSSITES_POUR_SORTIR) sortis.push(mot);
+        else reussis.push(mot);
+        return;
+      }
+      if (!rate) return;
+      // Dictée de mots : pas de phrase autour du mot
+      var phrase = etat.dictee.mots ? "" : phraseDuMot(el.attendu);
+      var forme = el.attendu;
+      // « Quand » en début de phrase devient « quand » ; « Léa » reste « Léa »
+      var minus = forme.charAt(0).toLocaleLowerCase("fr") + forme.slice(1);
+      if (minus !== forme && D.correction.decouperJetons(phrase)[0] === forme && existeEnMinuscule(minus)) forme = minus;
+      if (D.carnet.noterErreur(forme, phrase) && ajoutes.indexOf(forme) < 0) ajoutes.push(forme);
+    });
+
+    var liste = function (t) { return t.map(function (m) { return "<b>" + echapper(m) + "</b>"; }).join(", "); };
+    var html = [];
+    if (revision) {
+      if (sortis.length) html.push("🎉 Mot" + (sortis.length > 1 ? "s" : "") + " maîtrisé" + (sortis.length > 1 ? "s" : "") +
+        ", retiré" + (sortis.length > 1 ? "s" : "") + " du carnet : " + liste(sortis));
+      if (reussis.length) html.push("✅ Réussi" + (reussis.length > 1 ? "s" : "") + " : " + liste(reussis) +
+        " – encore quelques réussites pour les retirer du carnet.");
+      if (rates.length) html.push("🔁 À revoir encore : " + liste(rates));
+    } else if (ajoutes.length) {
+      html.push("📒 Ajouté" + (ajoutes.length > 1 ? "s" : "") + " à ton carnet de mots à revoir : " + liste(ajoutes));
+    }
+    return html.join("<br>");
   }
 
   /** Affiche le bandeau « Reprendre » si un brouillon existe. */
@@ -150,7 +260,19 @@
   function commencer(dictee, brouillon) {
     arreterTout();
     etat.dictee = { id: dictee.id, titre: dictee.titre, niveau: dictee.niveau, texte: dictee.texte };
-    etat.phrases = D.decoupage.decouperPhrases(dictee.texte);
+    if (dictee.mots) {
+      // Dictée de mots : chaque « phrase » est un mot ; le texte de référence les met bout à bout
+      etat.dictee.mots = dictee.mots.slice();
+      if (dictee.lectures) etat.dictee.lectures = dictee.lectures.slice();
+      etat.dictee.texte = dictee.mots.join(" · ");
+      etat.phrases = dictee.mots.slice();
+      etat.aLire = dictee.lectures || null;
+    } else {
+      etat.phrases = D.decoupage.decouperPhrases(dictee.texte);
+      etat.aLire = null;
+    }
+    $("saisie").placeholder = dictee.mots ? "Écris chaque mot ici, séparé par un espace ou un retour à la ligne…"
+      : "Écris la dictée ici…";
     etat.index = brouillon ? Math.min(brouillon.index || 0, etat.phrases.length - 1) : 0;
     etat.dejaLue = !!brouillon;
     $("saisie").value = brouillon ? brouillon.saisie || "" : "";
@@ -171,7 +293,14 @@
 
   /** Texte réellement prononcé pour une phrase (avec ou sans ponctuation). */
   function texteALire(phrase) {
+    // Dictée de mots : pas de ponctuation à écrire, donc rien à prononcer
+    if (etat.dictee && etat.dictee.mots) return phrase;
     return $("opt-ponctuation").checked ? D.decoupage.versionPonctuation(phrase) : phrase;
+  }
+
+  /** Texte prononcé pour l'élément n° i (en révision : le mot, sa phrase, le mot). */
+  function texteDe(i) {
+    return texteALire(etat.aLire ? etat.aLire[i] : etat.phrases[i]);
   }
 
   /** Lit la phrase en cours (en mode automatique : recommence sa boucle). */
@@ -180,7 +309,7 @@
     if (auto.actif) { bouclerPhrase(); $("saisie").focus(); return; }
     etat.dejaLue = true;
     mettreAJourLecteur();
-    lancerLecture(texteALire(etat.phrases[etat.index]));
+    lancerLecture(texteDe(etat.index));
     $("saisie").focus();
   }
 
@@ -297,7 +426,7 @@
           auto.minuteur = setTimeout(phraseTerminee, Math.max(0, duree - ecoule) + r.pausePhrase * 1000);
         }
       }
-      var texte = texteALire(phrase);
+      var texte = texteDe(etat.index);
       D.voix.parler(texte, vitesse(), { fin: suite });
       // Filet de sécurité : si « fin de lecture » n'arrive pas (bug connu de
       // certains navigateurs), on continue après une durée largement suffisante.
@@ -371,7 +500,7 @@
   /** Met à jour l'indicateur « Phrase x / n », la barre et l'état des boutons. */
   function mettreAJourLecteur() {
     var n = etat.phrases.length;
-    $("indicateur").textContent = "Phrase " + (etat.index + 1) + " / " + n;
+    $("indicateur").textContent = (etat.dictee && etat.dictee.mots ? "Mot " : "Phrase ") + (etat.index + 1) + " / " + n;
     $("barre-remplie").style.width = (n ? ((etat.index + 1) / n) * 100 : 0) + "%";
     $("btn-precedente").disabled = etat.index === 0;
     $("btn-suivante").disabled = etat.index >= n - 1;
@@ -465,27 +594,59 @@
   /** Construit le HTML du texte corrigé, coloré mot par mot. */
   function htmlCorrection(elements) {
     var L = D.correction.LIBELLES;
-    var html = "", precedent = null;
+    var html = "", precedent = null, numero = 0;
     elements.forEach(function (el) {
       var jeton = el.attendu || el.saisi;
       html += espaceAvant(jeton, precedent);
       precedent = jeton;
       var titre = el.fautes.map(function (f) { return L[f]; }).join(" + ");
+      // Chaque faute est numérotée : un appui dessus montre son explication
+      var lien = ' data-faute="' + (el.type === "juste" || el.type === "variante" ? "" : ++numero) + '"';
       if (el.type === "juste") {
         html += '<span class="ok">' + echapper(el.attendu) + "</span>";
       } else if (el.type === "variante") {
         html += '<span class="variante" title="Variante acceptée (réforme de 1990) – orthographe traditionnelle : ' +
           echapper(el.attendu) + '">' + echapper(el.saisi) + "</span>";
       } else if (el.type === "faute") {
-        html += '<span title="' + echapper(titre) + '"><span class="faute">' + echapper(el.saisi) +
+        html += '<span' + lien + ' title="' + echapper(titre) + '"><span class="faute">' + echapper(el.saisi) +
           '</span><span class="corr">' + echapper(el.attendu) + "</span></span>";
       } else if (el.type === "oubli") {
-        html += '<span class="oubli" title="' + echapper(titre) + '">' + echapper(el.attendu) + "</span>";
+        html += '<span class="oubli"' + lien + ' title="' + echapper(titre) + '">' + echapper(el.attendu) + "</span>";
       } else {
-        html += '<span class="ajout" title="' + echapper(titre) + '">' + echapper(el.saisi) + "</span>";
+        html += '<span class="ajout"' + lien + ' title="' + echapper(titre) + '">' + echapper(el.saisi) + "</span>";
       }
     });
     return html;
+  }
+
+  /** Liste « Comprendre mes fautes » : une explication par faute, dans l'ordre du texte. */
+  function afficherExplications(elements) {
+    var items = [];
+    elements.forEach(function (el) {
+      var x = D.explications.expliquer(el);
+      if (!x) return;
+      var mots = el.type === "oubli" ? '<span class="oubli">' + echapper(el.attendu) + "</span>"
+        : el.type === "ajout" ? '<span class="ajout">' + echapper(el.saisi) + "</span>"
+        : '<span class="faute">' + echapper(el.saisi) + '</span> → <span class="corr">' + echapper(el.attendu) + "</span>";
+      items.push('<li id="explication-' + (items.length + 1) + '"><div class="explication-mots">' + mots +
+        ' <small>' + echapper(x.titre) + "</small></div><p>" + echapper(x.texte) + "</p></li>");
+    });
+    $("explications").hidden = !items.length;
+    $("explications-liste").innerHTML = items.join("");
+    $("explications-nombre").textContent = items.length;
+  }
+
+  /** Appui sur une faute du texte corrigé : on ouvre et on montre son explication. */
+  function montrerExplication(e) {
+    var cible = e.target.closest("[data-faute]");
+    if (!cible || !cible.dataset.faute) return;
+    var item = $("explication-" + cible.dataset.faute);
+    if (!item) return;
+    $("explications").open = true;
+    item.scrollIntoView({ behavior: "smooth", block: "center" });
+    item.classList.remove("surligne");
+    void item.offsetWidth; // relance l'animation
+    item.classList.add("surligne");
   }
 
   function corrigerDictee() {
@@ -495,8 +656,11 @@
     arreterTout();
 
     var bareme = lire(CLE_BAREME, D.correction.BAREME_DEFAUT);
-    var r = D.correction.corriger(etat.dictee.texte, saisie, bareme,
-      { reforme1990: localStorage.getItem(CLE_ORTHOGRAPHE) === "1990" });
+    var r = D.correction.corriger(etat.dictee.texte, saisie, bareme, {
+      reforme1990: localStorage.getItem(CLE_ORTHOGRAPHE) === "1990",
+      // Mots isolés : pas de majuscule attendue
+      ignorerMajuscules: !!etat.dictee.mots
+    });
 
     // Note colorée selon le résultat
     var note = $("note-valeur");
@@ -520,6 +684,10 @@
 
     $("correction-titre").textContent = "Correction – " + etat.dictee.titre;
     $("texte-corrige").innerHTML = htmlCorrection(r.elements);
+    afficherExplications(r.elements);
+    var messageCarnet = majCarnet(r.elements);
+    $("message-carnet").innerHTML = messageCarnet;
+    $("message-carnet").hidden = !messageCarnet;
     $("texte-original").textContent = D.decoupage.nettoyerEspaces(etat.dictee.texte);
 
     // Étape 4 : enregistrement dans l'historique
@@ -841,6 +1009,16 @@
 
     // Correction
     $("btn-corriger").addEventListener("click", corrigerDictee);
+    $("texte-corrige").addEventListener("click", montrerExplication);
+
+    // Carnet de mots à revoir
+    $("btn-reviser").addEventListener("click", commencerRevision);
+    $("btn-vider-carnet").addEventListener("click", function () {
+      if (confirm("Vider le carnet de mots à revoir ?")) {
+        D.carnet.effacer();
+        afficherCarnet();
+      }
+    });
     $("btn-refaire").addEventListener("click", function () { commencer(etat.dictee); });
     $("btn-autre").addEventListener("click", function () { afficherReprise(); afficherEcran("choix"); });
 

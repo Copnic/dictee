@@ -37,6 +37,7 @@
   --n-avance: #7a3fb0;
   --n-expert: #c2410c;
   --n-perso: #5b6470;
+  --n-mots: #c98a00;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -67,6 +68,7 @@
     --n-intermediaire: #6f9cff;
     --n-avance: #b88cf0;
     --n-expert: #ff8a50;
+    --n-mots: #ffc94d;
   }
 }
 
@@ -204,6 +206,8 @@ kbd {
 .niveau-avance { --c: var(--n-avance); }
 .niveau-expert { --c: var(--n-expert); }
 .niveau-perso { --c: var(--n-perso); }
+.niveau-mots { --c: var(--n-mots); }
+.niveau-revision { --c: var(--orange); }
 
 /* ===================== Écran 1 : bibliothèque ===================== */
 .intro h2 { margin-bottom: .2rem; font-size: 1.7rem; }
@@ -490,3 +494,31 @@ kbd {
   flex: none; width: 2.7rem; height: 2.9rem; font-size: 1.35rem;
   background: var(--encre-pale); color: var(--encre); font-weight: 600;
 }
+
+/* ---------- Carnet de mots à revoir ---------- */
+.carnet { border-left: 5px solid var(--orange); }
+.carnet-entete h3 { margin: 0 0 .2rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.carnet-entete .badge { --c: var(--orange); }
+.carnet-entete p { margin: 0 0 .6rem; }
+.carnet-mots { list-style: none; padding: 0; margin: 0 0 .8rem; display: flex; flex-wrap: wrap; gap: .4rem; max-height: 9.5rem; overflow-y: auto; }
+.carnet-mots li {
+  display: inline-flex; align-items: baseline; gap: .35rem; padding: .2rem .6rem; border-radius: 999px;
+  background: var(--orange-fond); color: var(--encre); border: 1px solid color-mix(in srgb, var(--orange) 30%, transparent);
+  font-family: var(--serif); font-size: 1.02rem;
+}
+.carnet-mots small { color: var(--orange); font-size: .7rem; letter-spacing: 1px; }
+.carnet .rangee { margin: 0; }
+.message-carnet { line-height: 1.7; border-left: 5px solid var(--orange); }
+
+/* ---------- Explication des fautes ---------- */
+.explications summary { font-weight: 700; cursor: pointer; }
+.explications > .aide { margin: .5rem 0; }
+.explications-liste { margin: 0; padding-left: 1.6rem; }
+.explications-liste li { padding: .55rem .4rem; border-bottom: 1px dashed var(--bordure); border-radius: 8px; scroll-margin: 5rem; }
+.explications-liste li:last-child { border-bottom: 0; }
+.explications-liste p { margin: .25rem 0 0; }
+.explication-mots { font-family: var(--serif); font-size: 1.08rem; }
+.explication-mots small { font-family: var(--sans); color: var(--discret); font-size: .8rem; margin-left: .4rem; }
+.explications-liste li.surligne { animation: surligne 1.6s ease-out; }
+@keyframes surligne { from { background: var(--orange-fond); } to { background: transparent; } }
+.texte-corrige [data-faute]:not([data-faute=""]) { cursor: pointer; }

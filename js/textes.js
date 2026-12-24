@@ -5,12 +5,16 @@
  * Pour ajouter une dictée, il suffit d'ajouter un objet au tableau :
  *   { id: identifiant unique, niveau: "debutant" | "intermediaire" | "avance" | "expert",
  *     titre: "…", texte: "…" }
+ * Une dictée de mots (niveau "mots") a une liste « mots » à la place du texte :
+ * chaque mot est lu seul, puis l'élève l'écrit.
  */
 (function (D) {
   "use strict";
 
   // Libellés affichés pour chaque niveau
   D.NIVEAUX = {
+    mots: "Mots (CP – CE)",
+    revision: "Révision",
     debutant: "Débutant",
     intermediaire: "Intermédiaire",
     avance: "Avancé",
@@ -19,6 +23,22 @@
   };
 
   D.textes = [
+    // ----- Dictées de mots (CP – CE) -----
+    { id: "mots-animaux", niveau: "mots", titre: "Les animaux",
+      mots: ["chat", "chien", "poule", "lapin", "vache", "mouton", "cheval", "oiseau", "poisson", "souris"] },
+    { id: "mots-ecole", niveau: "mots", titre: "À l'école",
+      mots: ["école", "maître", "élève", "classe", "cahier", "crayon", "livre", "craie", "tableau", "cartable"] },
+    { id: "mots-maison", niveau: "mots", titre: "La maison",
+      mots: ["maison", "porte", "fenêtre", "table", "chaise", "lit", "cuisine", "toit", "mur", "clé"] },
+    { id: "mots-famille", niveau: "mots", titre: "La famille",
+      mots: ["papa", "maman", "frère", "sœur", "bébé", "oncle", "tante", "fille", "garçon", "grand-mère"] },
+    { id: "mots-marche", niveau: "mots", titre: "Au marché",
+      mots: ["pain", "riz", "maïs", "tomate", "piment", "mangue", "banane", "orange", "œuf", "sel"] },
+    { id: "mots-corps", niveau: "mots", titre: "Mon corps",
+      mots: ["tête", "bras", "main", "pied", "jambe", "dos", "nez", "bouche", "oreille", "œil"] },
+    { id: "mots-nature", niveau: "mots", titre: "La nature",
+      mots: ["soleil", "lune", "étoile", "pluie", "vent", "ciel", "arbre", "fleur", "rivière", "sable"] },
+
     // ----- Débutant -----
     {
       id: "chat-voisine",

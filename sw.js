@@ -7,7 +7,7 @@
  * Quand tu modifies un fichier de l'application, change le numéro de VERSION :
  * les téléphones téléchargeront alors la nouvelle version.
  */
-var VERSION = "dictee-v5";
+var VERSION = "dictee-v6";
 
 var FICHIERS = [
   "./",
@@ -15,6 +15,8 @@ var FICHIERS = [
   "manifest.webmanifest",
   "css/style.css",
   "js/textes.js",
+  "js/explications.js",
+  "js/carnet.js",
   "js/clavier.js",
   "js/decoupage.js",
   "js/voix.js",
@@ -29,6 +31,7 @@ var FICHIERS = [
   "images/niveau-intermediaire.svg",
   "images/niveau-avance.svg",
   "images/niveau-expert.svg",
+  "images/niveau-mots.svg",
   "images/icones/favicon-48.png",
   "images/icones/icone-192.png",
   "images/icones/icone-512.png",

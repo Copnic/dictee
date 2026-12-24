@@ -21,6 +21,8 @@
   <script src="../js/reforme1990.js"></script>
   <script src="../js/correction.js"></script>
   <script src="../js/historique.js"></script>
+  <script src="../js/explications.js"></script>
+  <script src="../js/carnet.js"></script>
   <script>
     /* Mini-outil de test : chaque test compare une valeur obtenue à la valeur attendue. */
     var reussis = 0, echoues = 0, sortie = document.getElementById("resultats");
@@ -99,6 +101,7 @@
     });
   </script>
   <script src="tests-correction.js"></script>
+  <script src="tests-carnet.js"></script>
   <script>
     document.getElementById("bilan").textContent =
       (echoues ? "❌ " : "✅ ") + reussis + " test(s) réussi(s), " + echoues + " échec(s)";

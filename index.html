@@ -58,6 +58,19 @@
           <img class="accueil-image" src="images/classe-dictee.jpg" width="1200" height="1200"
                alt="Dans une classe au Bénin, l'enseignant lit la dictée pendant que les élèves écrivent dans leur cahier">
         </div>
+        <!-- Carnet des mots ratés (caché tant qu'il est vide) -->
+        <div id="carnet" class="carte carnet" hidden>
+          <div class="carnet-entete">
+            <h3>📒 Mes mots à revoir <span id="carnet-nombre" class="badge"></span></h3>
+            <p class="aide">Chaque mot raté est noté ici. Il sort du carnet quand tu l'as réussi 3 fois de suite (●●●).</p>
+          </div>
+          <ul id="carnet-mots" class="carnet-mots"></ul>
+          <div class="rangee">
+            <button id="btn-reviser" class="btn principal">📒 Réviser mes erreurs</button>
+            <button id="btn-vider-carnet" class="btn">Vider le carnet</button>
+          </div>
+        </div>
+
         <div id="bibliotheque"></div>
 
         <details class="carte perso-carte">
@@ -155,6 +168,7 @@
           <div id="note-bloc" class="note"><span id="note-valeur">20</span><small>/20</small></div>
           <ul id="resume-fautes" class="resume"></ul>
         </div>
+        <p id="message-carnet" class="carte message-carnet" hidden></p>
 
         <h3>Ton texte corrigé</h3>
         <div id="texte-corrige" class="carte texte-corrige"></div>
@@ -166,6 +180,12 @@
           <span><span class="ajout">mot</span> en trop</span>
           <span><span class="variante">maitre</span> variante 1990 acceptée</span>
         </div>
+
+        <details id="explications" class="carte explications" open hidden>
+          <summary>💡 Comprendre mes fautes (<span id="explications-nombre">0</span>)</summary>
+          <p class="aide">Touche une faute dans le texte corrigé pour voir son explication.</p>
+          <ol id="explications-liste" class="explications-liste"></ol>
+        </details>
 
         <details class="carte">
           <summary>Voir le texte original</summary>
@@ -309,6 +329,8 @@
   <script src="js/voix.js"></script>
   <script src="js/reforme1990.js"></script>
   <script src="js/correction.js"></script>
+  <script src="js/explications.js"></script>
+  <script src="js/carnet.js"></script>
   <script src="js/historique.js"></script>
   <script src="js/clavier.js"></script>
   <script src="js/app.js"></script>

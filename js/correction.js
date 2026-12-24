@@ -231,7 +231,8 @@
    * @param {string} original  texte de référence
    * @param {string} saisie    texte écrit par l'utilisateur
    * @param {object} bareme    points retirés par type de faute (facultatif)
-   * @param {object} options   { reforme1990: true } pour accepter aussi la nouvelle orthographe
+   * @param {object} options   { reforme1990: true } pour accepter aussi la nouvelle orthographe,
+   *                           { ignorerMajuscules: true } pour ne pas compter les majuscules
    * @returns {{elements, compte, nbFautes, nbVariantes, penalite, note}}
    */
   function corriger(original, saisie, bareme, options) {
@@ -248,6 +249,17 @@
       elements = aligner(ref, sai);
     } finally {
       reforme1990 = false;
+    }
+    // Mots isolés (révision) : la majuscule n'a pas de sens hors de la phrase
+    if (options && options.ignorerMajuscules) {
+      elements.forEach(function (el) {
+        if (el.type !== "faute") return;
+        el.fautes = el.fautes.filter(function (f) { return f !== "majuscule"; });
+        if (!el.fautes.length) {
+          if (el.variante) el.type = "variante";
+          else { el.type = "juste"; el.saisi = el.attendu; }
+        }
+      });
     }
     var nbVariantes = elements.filter(function (el) { return el.variante; }).length;
 
