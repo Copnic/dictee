@@ -166,22 +166,11 @@
             <label class="choix-voix-rapide">Voix
               <select id="choix-voix-dictee" class="choix-voix"></select></label>
             <button id="btn-lire-tout" class="btn petit" title="Lire tout le texte d'un trait">Lire tout le texte</button>
+            <button id="btn-ouvrir-enregistreur" class="btn petit" type="button"
+                    title="L'enseignant lit le texte dans le micro, phrase par phrase">🎙 Enregistrer ma voix</button>
           </div>
         </div>
 
-        <label for="saisie" class="etiquette-saisie">Écris ce que tu entends :</label>
-        <div class="cahier">
-          <!-- On demande au clavier de ne rien proposer ni corriger : c'est une dictée !
-               (certains claviers de téléphone ignorent ces consignes, d'où l'aide ci-dessous) -->
-          <textarea id="saisie" rows="10" spellcheck="false" autocorrect="off" autocapitalize="off"
-                    autocomplete="off" writingsuggestions="false" data-gramm="false"
-                    data-enable-grammarly="false" aria-autocomplete="none"
-                    placeholder="Écris la dictée ici…"></textarea>
-        </div>
-        <!-- Clavier intégré (rempli par js/clavier.js) : remplace celui du téléphone -->
-        <div id="clavier" class="clavier" role="group" aria-label="Clavier de la dictée" hidden></div>
-        <p id="message-verrou" class="alerte verrou" hidden>🔒 La dictée est terminée et la saisie est bloquée.
-          Clique sur <strong>Terminer et corriger</strong> pour voir ta note.</p>
         <!-- Enregistrement de la voix de l'enseignant, phrase par phrase -->
         <details id="enregistreur" class="carte enregistreur">
           <summary>🎙 Enregistrer ma voix <small>(pour l'enseignant)</small></summary>
@@ -204,6 +193,20 @@
             <span>Lire la dictée avec ma voix (<span id="enr-compte">0</span>)</span></label>
           <button id="btn-enr-supprimer" class="btn danger petit" type="button">Supprimer mes enregistrements</button>
         </details>
+
+        <label for="saisie" class="etiquette-saisie">Écris ce que tu entends :</label>
+        <div class="cahier">
+          <!-- On demande au clavier de ne rien proposer ni corriger : c'est une dictée !
+               (certains claviers de téléphone ignorent ces consignes, d'où l'aide ci-dessous) -->
+          <textarea id="saisie" rows="10" spellcheck="false" autocorrect="off" autocapitalize="off"
+                    autocomplete="off" writingsuggestions="false" data-gramm="false"
+                    data-enable-grammarly="false" aria-autocomplete="none"
+                    placeholder="Écris la dictée ici…"></textarea>
+        </div>
+        <!-- Clavier intégré (rempli par js/clavier.js) : remplace celui du téléphone -->
+        <div id="clavier" class="clavier" role="group" aria-label="Clavier de la dictée" hidden></div>
+        <p id="message-verrou" class="alerte verrou" hidden>🔒 La dictée est terminée et la saisie est bloquée.
+          Clique sur <strong>Terminer et corriger</strong> pour voir ta note.</p>
 
         <details id="aide-clavier" class="aide-clavier" hidden>
           <summary>📱 Ton clavier propose des mots ? Désactive les suggestions</summary>
@@ -370,6 +373,9 @@
         <select id="choix-voix" class="choix-voix"></select>
         <p id="voix-info" class="aide"></p>
         <button id="btn-tester-voix" class="btn">▶ Tester la voix</button>
+        <p class="aide astuce-voix">🎙 <b>Enseignant :</b> tu peux aussi lire toi-même la dictée. Ouvre une dictée,
+          puis touche <b>🎙 Enregistrer ma voix</b> sous les boutons de lecture et lis chaque phrase dans le micro.
+          L'application rejouera ta voix à la place de la voix de synthèse.</p>
       </div>
 
       <!-- Éditeur de voix personnalisée -->

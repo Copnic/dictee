@@ -65,7 +65,7 @@ aucun serveur n'est nécessaire et rien n'est envoyé sur Internet. Envoie le li
 **QR code** au tableau : en l'ouvrant, chaque élève commence directement la dictée.
 Les liens pointent vers le site en ligne (https://copnic.github.io/dictee/).
 
-**🎙 Enregistrer sa voix.** Sur l'écran de la dictée, ouvre *Enregistrer ma voix* **avant** la dictée (le panneau affiche le texte).
+**🎙 Enregistrer sa voix.** Sur l'écran de la dictée, touche *🎙 Enregistrer ma voix* (sous les boutons de lecture) **avant** la dictée : le panneau affiche le texte.
 Lis chaque phrase dans le micro (● Enregistrer, puis ■ Arrêter) ; tu peux réécouter et refaire chaque phrase.
 L'application lit ensuite ta voix à la place de la voix de synthèse (case *Lire la dictée avec ma voix*), y compris en dictée
 automatique et en vitesse lente. Une phrase non enregistrée est lue par la voix de synthèse.

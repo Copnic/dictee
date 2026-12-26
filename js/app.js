@@ -776,6 +776,7 @@
     var revision = etat.dictee.niveau === "revision";
     // La révision change de mots à chaque fois : pas d'enregistrement possible
     $("enregistreur").hidden = revision || !D.enregistrement.disponible();
+    $("btn-ouvrir-enregistreur").hidden = $("enregistreur").hidden;
     $("enregistreur").open = false;
     majEnregistreur();
     if (revision) return;
@@ -1478,6 +1479,11 @@
     window.addEventListener("afterprint", apresImpression);
 
     // Enregistrement de la voix de l'enseignant
+    $("btn-ouvrir-enregistreur").addEventListener("click", function () {
+      var panneau = $("enregistreur");
+      panneau.open = true;
+      panneau.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     $("btn-enr").addEventListener("click", basculerEnregistrement);
     $("btn-enr-ecouter").addEventListener("click", ecouterEnregistrement);
     $("btn-enr-precedente").addEventListener("click", function () { changerPhraseEnregistreur(enr.index - 1); });
